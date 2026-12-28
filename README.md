@@ -2,6 +2,8 @@
 
 > **Zero-gradient, cross-architecture weight-space compilation and capability transplanting for LLMs.**
 
+📄 **Full Paper Draft:** [`paper/paper.md`](paper/paper.md) · **arXiv LaTeX:** [`paper/main.tex`](paper/main.tex) · **Figures:** [`paper/figures/`](paper/figures/)
+
 TTL tests whether we can break two core assumptions of modern machine learning:
 1. Adapting a pretrained model's weights requires **gradient descent** (backpropagation / SFT / LoRA).
 2. Transferring weights or learned capabilities between two LLMs requires **identical architectures and hidden dimensions**.
