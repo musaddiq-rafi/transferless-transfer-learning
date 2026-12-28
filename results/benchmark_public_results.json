@@ -1,0 +1,239 @@
+{
+  "experiment": "Public Benchmark Suite \u2014 SST-2 (200) + AG-News (200) + WikiText-2 (30 Val PPL)",
+  "timestamp_utc": "2026-12-28T06:51:42Z",
+  "models": {
+    "donor": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "gpt2": "openai-community/gpt2",
+    "pythia": "EleutherAI/pythia-160m"
+  },
+  "base_wikitext2_ppl": {
+    "gpt2": 72.5923,
+    "pythia": 69.5627
+  },
+  "benchmarks": {
+    "sst2": {
+      "num_classes": 2,
+      "n_calib_donor": 64,
+      "n_test": 200,
+      "donor_smollm2": {
+        "acc_kway": 69.0,
+        "acc_top1": 28.0,
+        "donor_cv_acc": 70.3,
+        "donor_reg": 1.0
+      },
+      "recipients": {
+        "gpt2": {
+          "base": {
+            "acc_kway": 59.0,
+            "acc_top1": 0.0,
+            "wikitext2_ppl": 72.592,
+            "ppl_delta": 0.0
+          },
+          "unsup_cv_cos": 0.6744,
+          "unsup_cv_r2": 0.4085,
+          "mean_subspace_cos_vs_oracle": 0.5928,
+          "random_control": {
+            "eval": {
+              "acc_kway": 46.0,
+              "acc_top1": 46.0
+            },
+            "wikitext2_ppl": 73.038,
+            "ppl_delta": 0.446,
+            "weights_touched": 7685,
+            "pct_weights": 0.00618
+          },
+          "ttl_cross_arch": {
+            "eval": {
+              "acc_kway": 76.5,
+              "acc_top1": 76.5
+            },
+            "wikitext2_ppl": 72.991,
+            "ppl_delta": 0.399,
+            "weights_touched": 7685,
+            "pct_weights": 0.00618
+          },
+          "ttl_same_model_oracle": {
+            "eval": {
+              "acc_kway": 80.5,
+              "acc_top1": 80.5
+            },
+            "wikitext2_ppl": 72.61,
+            "ppl_delta": 0.018,
+            "weights_touched": 7685,
+            "pct_weights": 0.00618
+          }
+        },
+        "pythia": {
+          "base": {
+            "acc_kway": 53.0,
+            "acc_top1": 0.0,
+            "wikitext2_ppl": 69.563,
+            "ppl_delta": 0.0
+          },
+          "unsup_cv_cos": 0.6689,
+          "unsup_cv_r2": 0.4004,
+          "mean_subspace_cos_vs_oracle": 0.4817,
+          "random_control": {
+            "eval": {
+              "acc_kway": 57.0,
+              "acc_top1": 57.0
+            },
+            "wikitext2_ppl": 74.031,
+            "ppl_delta": 4.468,
+            "weights_touched": 7685,
+            "pct_weights": 0.00473
+          },
+          "ttl_cross_arch": {
+            "eval": {
+              "acc_kway": 71.5,
+              "acc_top1": 71.5
+            },
+            "wikitext2_ppl": 71.121,
+            "ppl_delta": 1.559,
+            "weights_touched": 7685,
+            "pct_weights": 0.00473
+          },
+          "ttl_same_model_oracle": {
+            "eval": {
+              "acc_kway": 73.0,
+              "acc_top1": 73.0
+            },
+            "wikitext2_ppl": 71.561,
+            "ppl_delta": 1.998,
+            "weights_touched": 7685,
+            "pct_weights": 0.00473
+          }
+        }
+      },
+      "lora_gpt2": {
+        "eval": {
+          "acc_kway": 74.5,
+          "acc_top1": 74.5
+        },
+        "wikitext2_ppl": 91.226,
+        "ppl_delta": 18.633,
+        "backward_passes": 512,
+        "trainable_params": 122880,
+        "pct_weights": 0.0986,
+        "train_time_s": 58.9
+      }
+    },
+    "ag_news": {
+      "num_classes": 4,
+      "n_calib_donor": 80,
+      "n_test": 200,
+      "donor_smollm2": {
+        "acc_kway": 62.0,
+        "acc_top1": 0.0,
+        "donor_cv_acc": 87.5,
+        "donor_reg": 15.0
+      },
+      "recipients": {
+        "gpt2": {
+          "base": {
+            "acc_kway": 64.0,
+            "acc_top1": 0.0,
+            "wikitext2_ppl": 72.5923,
+            "ppl_delta": 0.0
+          },
+          "unsup_cv_cos": 0.6607,
+          "unsup_cv_r2": 0.3994,
+          "per_class_cos_vs_oracle": [
+            0.5986,
+            0.5858,
+            0.6274,
+            0.6859
+          ],
+          "random_control": {
+            "eval": {
+              "acc_kway": 21.5,
+              "acc_top1": 20.0
+            },
+            "wikitext2_ppl": 72.373,
+            "ppl_delta": -0.2193,
+            "weights_touched": 13833,
+            "pct_weights": 0.01112
+          },
+          "ttl_cross_arch": {
+            "eval": {
+              "acc_kway": 84.0,
+              "acc_top1": 83.5
+            },
+            "wikitext2_ppl": 72.3729,
+            "ppl_delta": -0.2194,
+            "weights_touched": 13833,
+            "pct_weights": 0.01112
+          },
+          "ttl_same_model_oracle": {
+            "eval": {
+              "acc_kway": 80.5,
+              "acc_top1": 80.0
+            },
+            "wikitext2_ppl": 72.3729,
+            "ppl_delta": -0.2194,
+            "weights_touched": 13833,
+            "pct_weights": 0.01112
+          }
+        },
+        "pythia": {
+          "base": {
+            "acc_kway": 50.0,
+            "acc_top1": 0.0,
+            "wikitext2_ppl": 69.5627,
+            "ppl_delta": 0.0
+          },
+          "unsup_cv_cos": 0.6563,
+          "unsup_cv_r2": 0.3932,
+          "per_class_cos_vs_oracle": [
+            0.6944,
+            0.6703,
+            0.6612,
+            0.7078
+          ],
+          "random_control": {
+            "eval": {
+              "acc_kway": 44.0,
+              "acc_top1": 44.0
+            },
+            "wikitext2_ppl": 69.5989,
+            "ppl_delta": 0.0362,
+            "weights_touched": 13833,
+            "pct_weights": 0.00852
+          },
+          "ttl_cross_arch": {
+            "eval": {
+              "acc_kway": 84.5,
+              "acc_top1": 84.5
+            },
+            "wikitext2_ppl": 69.5989,
+            "ppl_delta": 0.0362,
+            "weights_touched": 13833,
+            "pct_weights": 0.00852
+          },
+          "ttl_same_model_oracle": {
+            "eval": {
+              "acc_kway": 82.5,
+              "acc_top1": 82.5
+            },
+            "wikitext2_ppl": 69.5989,
+            "ppl_delta": 0.0362,
+            "weights_touched": 13833,
+            "pct_weights": 0.00852
+          }
+        }
+      },
+      "lora_gpt2": {
+        "eval": {
+          "acc_kway": 84.0,
+          "acc_top1": 84.0
+        },
+        "wikitext2_ppl": 92.041,
+        "backward_passes": 640,
+        "trainable_params": 122880,
+        "pct_weights": 0.0986,
+        "train_time_s": 99.4,
+        "ppl_delta": 19.4487
+      }
+    }
+  }
+}

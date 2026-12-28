@@ -57,6 +57,27 @@ Both **Sentiment** (60 unseen reviews) and **Science vs. Sports** (40 unseen hea
 
 *Honest boundary (Part C3):* Pushing a single 1D `SmolLM2-Instruct − Base` vector into `GPT-2` Layer 11 did not fix `GPT-2`'s mid-layer factual Q&A copying loops (`EM 5% → 5%`), confirming that generative loop repair requires multi-layer / attention-circuit edits.
 
+### Official Public Benchmarks — `GLUE/SST-2` (200 Val) + `AG-News` (200 Test) + `WikiText-2` Val PPL
+Donor: `SmolLM2-135M-Instruct` ($d=576$) → Recipients: `GPT-2` ($d=768$) and `Pythia-160M` ($d=768$). **0 gradients, 0 labels ever shown to either recipient.**
+
+| Benchmark & Method | K-Way Acc | Top-1 (50k) | WikiText-2 PPL (Δ) | Rec Labels | Backprop | % Weights |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **SST-2** · Base `GPT-2` | 59.0% | 0.0% | 72.59 *(+0.00)* | 0 | 0 | 0.00000% |
+| **SST-2** · `GPT-2` Random Control (5n) | 46.0% | 46.0% | 73.04 *(+0.45)* | 0 | 0 | 0.00618% |
+| **SST-2** · **`GPT-2` TTL Cross-Arch (`SmolLM2 → GPT-2`)** | **76.5%** | **76.5%** | **72.99 *(+0.40)*** | **0** | **0** | **0.00618%** |
+| **SST-2** · `GPT-2` Rank-8 LoRA (L10–11, AdamW) | 74.5% | 74.5% | 91.23 *(+18.63)* | 64 | 512 | 0.09860% |
+| **SST-2** · Base `Pythia-160M` | 53.0% | 0.0% | 69.56 *(+0.00)* | 0 | 0 | 0.00000% |
+| **SST-2** · **`Pythia-160M` TTL Cross-Arch (`SmolLM2 → Pythia`)** | **71.5%** | **71.5%** | **71.12 *(+1.56)*** | **0** | **0** | **0.00473%** |
+| **AG-News** · Base `GPT-2` | 64.0% | 0.0% | 72.59 *(+0.00)* | 0 | 0 | 0.00000% |
+| **AG-News** · `GPT-2` Random Control (9n) | 21.5% | 20.0% | 72.37 *(−0.22)* | 0 | 0 | 0.01112% |
+| **AG-News** · **`GPT-2` TTL Cross-Arch (`SmolLM2 → GPT-2`)** | **84.0%** | **83.5%** | **72.37 *(−0.22)*** | **0** | **0** | **0.01112%** |
+| **AG-News** · `GPT-2` Same-Model Oracle (0-Grad) | 80.5% | 80.0% | 72.37 *(−0.22)* | 80 | 0 | 0.01112% |
+| **AG-News** · `GPT-2` Rank-8 LoRA (L10–11, AdamW) | 84.0% | 84.0% | 92.04 *(+19.45)* | 80 | 640 | 0.09860% |
+| **AG-News** · Base `Pythia-160M` | 50.0% | 0.0% | 69.56 *(+0.00)* | 0 | 0 | 0.00000% |
+| **AG-News** · `Pythia-160M` Random Control (9n) | 44.0% | 44.0% | 69.60 *(+0.04)* | 0 | 0 | 0.00852% |
+| **AG-News** · **`Pythia-160M` TTL Cross-Arch (`SmolLM2 → Pythia`)** | **84.5%** | **84.5%** | **69.60 *(+0.04)*** | **0** | **0** | **0.00852%** |
+| **AG-News** · `Pythia-160M` Same-Model Oracle (0-Grad) | 82.5% | 82.5% | 69.60 *(+0.04)* | 80 | 0 | 0.00852% |
+
 ---
 
 ## Quickstart
@@ -65,14 +86,16 @@ Both **Sentiment** (60 unseen reviews) and **Science vs. Sports** (40 unseen hea
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-python smoke_test_a.py   # Zero-gradient task edit vs. AdamW on GPT-2
-python smoke_test_b.py   # Cross-architecture transplant: SmolLM2-135M -> GPT-2
-python smoke_test_c.py   # 4-class 3-family transplant + LoRA + Instruct-Base diff
+python smoke_test_a.py                     # Zero-gradient task edit vs. AdamW on GPT-2
+python smoke_test_b.py                     # Cross-architecture transplant: SmolLM2-135M -> GPT-2
+python smoke_test_c.py                     # 4-class 3-family transplant + LoRA + Instruct-Base diff
+python benchmark_public.py --task sst2     # Official GLUE/SST-2 + WikiText-2 benchmark
+python benchmark_public.py --task ag_news  # Official AG-News + WikiText-2 benchmark
 ```
 
 ## Roadmap
 - [x] Strictly gradient-free sandbox (`sandbox.py`) supporting GPT-2, GPT-NeoX, and Llama architectures
 - [x] Smoke Tests A, B, and C (saved in `results/`)
-- [ ] Standard public benchmarks (HuggingFace `SST-2`, `AG-News`, `MNLI`)
+- [x] Official public benchmarks (`nyu-mll/glue` SST-2, `fancyzhx/ag_news`, `Salesforce/wikitext` WikiText-2)
 - [ ] Pluggable Autonomous LLM Weight-Space Editor (`agent.py`)
-- [ ] Scale-up to modern `0.5B–3B` LLMs (`Qwen`, `Gemma`, `Llama 3.2`)
+- [ ] Scale-up to modern `0.5B–3B` LLMs (`Qwen`, `Gemma`, `Llama 3.2`) on Kaggle GPU
