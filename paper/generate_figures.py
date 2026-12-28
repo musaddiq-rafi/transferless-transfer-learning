@@ -64,13 +64,13 @@ def make_fig1():
 
     fig, axes = plt.subplots(1, 3, figsize=(14.5, 4.4))
     fig.suptitle(
-        "Cross-Architecture Zero-Gradient Transfer on Official Benchmarks (SmolLM2-135M d=576 -> GPT-2 & Pythia-160M d=768)",
-        fontsize=12, fontweight="bold", y=1.02,
+        "Cross-Architecture Zero-Gradient Transfer on Official Benchmarks (SmolLM2-135M d=576 → GPT-2 & Pythia-160M d=768)",
+        fontsize=11.8, fontweight="bold", y=1.02,
     )
 
     # Panel A: SST-2 (200 official val)
     ax = axes[0]
-    labels = ["Base\nGPT-2", "Random\nCtrl", "TTL Cross\n(0-Lbl)", "Rank-8\nLoRA", "Base\nPythia", "TTL Cross\nPythia"]
+    labels = ["Base\nGPT-2", "Random\nCtrl", "TTL Cross\n(0 labels)", "Rank-8\nLoRA", "Base\nPythia", "TTL Cross\nPythia"]
     vals = [
         pub["sst2"]["recipients"]["gpt2"]["base"]["acc_kway"],
         pub["sst2"]["recipients"]["gpt2"]["random_control"]["eval"]["acc_kway"],
@@ -90,7 +90,7 @@ def make_fig1():
 
     # Panel B: AG-News (200 official test)
     ax = axes[1]
-    labels_b = ["Base\nGPT-2", "Random\nCtrl", "TTL Cross\n(0-Lbl)", "Oracle\nGPT-2", "Rank-8\nLoRA", "Base\nPythia", "TTL Cross\nPythia"]
+    labels_b = ["Base\nGPT-2", "Random\nCtrl", "TTL Cross\n(0 labels)", "Oracle\nGPT-2", "Rank-8\nLoRA", "Base\nPythia", "TTL Cross\nPythia"]
     vals_b = [
         pub["ag_news"]["recipients"]["gpt2"]["base"]["acc_kway"],
         pub["ag_news"]["recipients"]["gpt2"]["random_control"]["eval"]["acc_kway"],
@@ -109,7 +109,7 @@ def make_fig1():
         ax.text(b.get_x() + b.get_width() / 2, v + 1.8, f"{v:.1f}%", ha="center", va="bottom", fontsize=8.2, fontweight="bold")
     ax.tick_params(axis="x", labelsize=7.5)
 
-    # Panel C: WikiText-2 Perplexity Delta (Catastrophic Forgetting)
+    # Panel C: WikiText-2 Perplexity Delta
     ax = axes[2]
     f_labels = ["TTL Cross\n(SST-2)", "Rank-8 LoRA\n(SST-2)", "TTL Cross\n(AG-News)", "Rank-8 LoRA\n(AG-News)"]
     f_vals = [
@@ -122,8 +122,8 @@ def make_fig1():
     bars_f = ax.bar(f_labels, f_vals, color=f_colors, width=0.55, edgecolor="#1F2937", linewidth=0.6)
     ax.axhline(0.0, color="#111827", linewidth=0.8)
     ax.set_ylim(-2.5, 23.5)
-    ax.set_ylabel("WikiText-2 Val PPL Delta (Lower = Less Forgetting)")
-    ax.set_title("(c) Catastrophic Forgetting on GPT-2")
+    ax.set_ylabel("WikiText-2 Val ΔPPL (Lower is Better)")
+    ax.set_title("(c) Perplexity Degradation on GPT-2")
     for b, v in zip(bars_f, f_vals):
         y_pos = v + 0.6 if v >= 0 else v - 1.6
         ax.text(b.get_x() + b.get_width() / 2, y_pos, f"{v:+.2f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
@@ -134,15 +134,15 @@ def make_fig1():
 
 
 # ==============================================================================
-# Figure 2: 6-Capability Preservation & Adversarial Colon Drift
+# Figure 2: Off-Target Capability Preservation & Adversarial Specificity
 # ==============================================================================
 def make_fig2():
     cap = load_json("capability_preservation_results.json")["results"]
 
     fig, axes = plt.subplots(1, 3, figsize=(14.2, 4.3))
     fig.suptitle(
-        "6-Capability Preservation & Adversarial Forgetting Check on GPT-2 (AG-News Installed: TTL 9 Neurons vs. Rank-8 LoRA)",
-        fontsize=11.8, fontweight="bold", y=1.02,
+        "Off-Target Capability Preservation and Adversarial Specificity on GPT-2 (AG-News: TTL 9 Units vs. Rank-8 LoRA)",
+        fontsize=11.6, fontweight="bold", y=1.02,
     )
 
     models = ["Base\nGPT-2", "TTL\n(Std)", "TTL\n(Hard)", "Rank-8\nLoRA"]
@@ -169,14 +169,14 @@ def make_fig2():
     ax.set_xticks(x)
     ax.set_xticklabels(models)
     ax.set_ylim(0, 108)
-    ax.set_ylabel("Perplexity (Lower = Better)")
+    ax.set_ylabel("Perplexity (Lower is Better)")
     ax.set_title("(a) Python Code & WikiText-2 PPL")
     ax.legend(frameon=False, fontsize=8.5, loc="upper left")
     for b in list(b1) + list(b2):
         h = b.get_height()
         ax.text(b.get_x() + b.get_width() / 2, h + 1.5, f"{h:.1f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
 
-    # Panel B: Adversarial Colon-Ended Prompts KL Drift (Log/Linear clarity)
+    # Panel B: Adversarial Colon-Ended Prompts KL Drift
     ax = axes[1]
     adv_models = ["TTL\n(Std Gate)", "TTL\n(Hard Gate)", "Rank-8\nLoRA"]
     kl_vals = [
@@ -190,12 +190,12 @@ def make_fig2():
     ax.set_title("(b) Adversarial Colon Prompt KL Drift")
     for b, v in zip(bars, kl_vals):
         ax.text(b.get_x() + b.get_width() / 2, v + 0.05, f"{v:.4f}", ha="center", va="bottom", fontsize=9, fontweight="bold")
-    ax.annotate("80x lower drift\nthan Rank-8 LoRA", xy=(1, 0.17), xytext=(0.35, 1.18),
+    ax.annotate("80× lower drift\nthan Rank-8 LoRA", xy=(1, 0.17), xytext=(0.35, 1.18),
                 arrowprops=dict(arrowstyle="->", color="#0F766E", lw=1.5),
                 fontsize=9, fontweight="bold", color="#0F766E",
                 bbox=dict(boxstyle="round,pad=0.3", fc="#CCFBF1", ec="#0F766E", lw=0.8))
 
-    # Panel C: Top-1 Agreement with Base on Adversarial Colon Prompts + HellaSwag/Facts
+    # Panel C: Top-1 Agreement with Base on Adversarial Colon Prompts
     ax = axes[2]
     agree_vals = [
         100.0,
@@ -206,7 +206,7 @@ def make_fig2():
     bars_a = ax.bar(models, agree_vals, color=cols, width=0.56, edgecolor="#1F2937", linewidth=0.6)
     ax.set_ylim(0, 114)
     ax.set_ylabel("Top-1 Agreement with Base GPT-2 (%)")
-    ax.set_title("(c) Unrelated Colon Prompt Preservation")
+    ax.set_title("(c) Off-Target Colon Prompt Agreement")
     for b, v in zip(bars_a, agree_vals):
         ax.text(b.get_x() + b.get_width() / 2, v + 2.0, f"{v:.0f}%", ha="center", va="bottom", fontsize=9, fontweight="bold")
 
@@ -215,15 +215,15 @@ def make_fig2():
 
 
 # ==============================================================================
-# Figure 3: Continual Multi-Task Stacking (SST-2 + AG-News) vs. Sequential LoRA
+# Figure 3: Sequential Multi-Task Composition vs. Sequential LoRA
 # ==============================================================================
 def make_fig3():
     st = load_json("test_continual_stacking_results.json")
 
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.5))
     fig.suptitle(
-        "Continual Multi-Task Learning on One GPT-2 Checkpoint: TTL Patch Stacking (0 Grads) vs. Sequential Rank-8 LoRA",
-        fontsize=11.8, fontweight="bold", y=1.02,
+        "Sequential Two-Task Composition on GPT-2: Disjoint TTL Patch Stacking vs. Sequential Rank-8 LoRA",
+        fontsize=11.6, fontweight="bold", y=1.02,
     )
 
     # Panel A: Task 1 (SST-2) & Task 2 (AG-News) Accuracy Trajectory
@@ -253,24 +253,24 @@ def make_fig3():
         st["sequential_lora_r8"]["after_task2_agnews"]["ag_news"]["acc_kway"],
     ]
 
-    ax.plot(x_ttl, ttl_sst2, marker="o", linewidth=2.5, color=C_TTL, label="TTL Task 1: SST-2 (0.0% forgetting)")
+    ax.plot(x_ttl, ttl_sst2, marker="o", linewidth=2.5, color=C_TTL, label="TTL Task 1: SST-2 (0.0 pp shift)")
     ax.plot(x_ttl, ttl_ag, marker="s", linewidth=2.5, linestyle="--", color=C_ORACLE, label="TTL Task 2: AG-News")
-    ax.plot([0, 1, 2], lora_sst2, marker="X", markersize=8, linewidth=2.2, color=C_LORA, label="Seq LoRA Task 1: SST-2 (-23.5% collapse)")
-    ax.plot([0, 1, 2], lora_ag, marker="^", linewidth=1.8, linestyle=":", color="#F97316", label="Seq LoRA Task 2: AG-News")
+    ax.plot([0, 1, 2], lora_sst2, marker="X", markersize=8, linewidth=2.2, color=C_LORA, label="Seq. LoRA Task 1: SST-2 (−23.5 pp)")
+    ax.plot([0, 1, 2], lora_ag, marker="^", linewidth=1.8, linestyle=":", color="#F97316", label="Seq. LoRA Task 2: AG-News")
 
-    ax.annotate("TTL: 76.5% -> 76.5%\n(0.0% forgetting!)", xy=(2, 76.5), xytext=(1.35, 90.0),
+    ax.annotate("TTL: 76.5% → 76.5%\n(0.0 pp forgetting)", xy=(2, 76.5), xytext=(1.35, 90.0),
                 arrowprops=dict(arrowstyle="->", color=C_TTL, lw=1.4), fontsize=8.5, fontweight="bold", color=C_TTL)
-    ax.annotate("Seq LoRA collapses\n74.5% -> 51.0%", xy=(2.03, 50.8), xytext=(2.18, 43.0),
+    ax.annotate("Seq. LoRA drops\n74.5% → 51.0%", xy=(2.03, 50.8), xytext=(2.18, 43.0),
                 arrowprops=dict(arrowstyle="->", color=C_LORA, lw=1.4), fontsize=8.4, fontweight="bold", color=C_LORA)
 
     ax.set_xticks(x_ttl)
     ax.set_xticklabels(stages)
     ax.set_ylim(38, 100)
-    ax.set_ylabel("Official Test Accuracy (%)")
-    ax.set_title("(a) Multi-Task Accuracy & 92.6 ms Hot-Revert")
+    ax.set_ylabel("Official Evaluation Accuracy (%)")
+    ax.set_title("(a) Multi-Task Retention & 92.6 ms Selective Removal")
     ax.legend(frameon=False, fontsize=8, loc="lower left")
 
-    # Panel B: Cumulative WikiText-2 Perplexity Blowup
+    # Panel B: Cumulative WikiText-2 Perplexity Shift
     ax = axes[1]
     ttl_ppl = [
         st["base_gpt2"]["wikitext2_ppl"],
@@ -283,8 +283,8 @@ def make_fig3():
         st["sequential_lora_r8"]["after_task1_sst2"]["wikitext2_ppl"],
         st["sequential_lora_r8"]["after_task2_agnews"]["wikitext2_ppl"],
     ]
-    ax.plot(x_ttl, ttl_ppl, marker="o", linewidth=2.6, color=C_TTL, label="TTL Patch Stacking (Delta = +0.22)")
-    ax.plot([0, 1, 2], lora_ppl, marker="X", markersize=8, linewidth=2.4, color=C_LORA, label="Sequential Rank-8 LoRA (Delta = +38.26)")
+    ax.plot(x_ttl, ttl_ppl, marker="o", linewidth=2.6, color=C_TTL, label="TTL Patch Stacking (Δ = +0.22)")
+    ax.plot([0, 1, 2], lora_ppl, marker="X", markersize=8, linewidth=2.4, color=C_LORA, label="Sequential Rank-8 LoRA (Δ = +38.26)")
     for xi, yi in zip(x_ttl, ttl_ppl):
         ax.text(xi, yi - 3.6, f"{yi:.2f}", ha="center", fontsize=8.2, fontweight="bold", color=C_TTL)
     for xi, yi in zip([1, 2], lora_ppl[1:]):
@@ -293,8 +293,8 @@ def make_fig3():
     ax.set_xticks(x_ttl)
     ax.set_xticklabels(stages)
     ax.set_ylim(64, 120)
-    ax.set_ylabel("Official WikiText-2 Val Perplexity (Lower = Better)")
-    ax.set_title("(b) Cumulative General-English Forgetting (174x Less)")
+    ax.set_ylabel("Official WikiText-2 Val Perplexity (Lower is Better)")
+    ax.set_title("(b) Cumulative Perplexity Shift (174× Lower)")
     ax.legend(frameon=False, fontsize=8.8, loc="upper left")
 
     plt.tight_layout()
@@ -302,20 +302,20 @@ def make_fig3():
 
 
 # ==============================================================================
-# Figure 4: Modern Bias-Free SwiGLU Bidirectional Transfer (Qwen2.5-0.5B <-> SmolLM2)
+# Figure 4: Bidirectional Bias-Free SwiGLU Transfer (Qwen2.5-0.5B <-> SmolLM2)
 # ==============================================================================
 def make_fig4():
     sw = load_json("test_swiglu_modern_results.json")["directions"]
 
     fig, axes = plt.subplots(1, 2, figsize=(13.2, 4.3))
     fig.suptitle(
-        "Modern Bias-Free SwiGLU + RMSNorm Bidirectional Transfer (ONLY 5 Quiet Neurons, 0 Biases, 0 Grads, 0 Recipient Labels)",
-        fontsize=11.5, fontweight="bold", y=1.02,
+        "Bidirectional Transfer in Bias-Free SwiGLU + RMSNorm Models (5 In-Place Quiet Units, 0 Biases, 0 Recipient Labels)",
+        fontsize=11.4, fontweight="bold", y=1.02,
     )
 
     for idx, (key, title) in enumerate([
-        ("qwen2smol", "(a) Qwen2.5-0.5B (d=896) -> SmolLM2-135M Base (d=576)\n5 SwiGLU Neurons = 0.0064% Weights | WT2 PPL Delta = -0.011"),
-        ("smol2qwen", "(b) SmolLM2-135M (d=576) -> Qwen2.5-0.5B Base (494M, d=896)\n5 SwiGLU Neurons = 0.0027% Weights | WT2 PPL Delta = +0.001"),
+        ("qwen2smol", "(a) Qwen2.5-0.5B (d=896) → SmolLM2-135M Base (d=576)\n5 SwiGLU Units (0.0064% Weights) | WT2 ΔPPL = −0.011"),
+        ("smol2qwen", "(b) SmolLM2-135M (d=576) → Qwen2.5-0.5B Base (494M, d=896)\n5 SwiGLU Units (0.0027% Weights) | WT2 ΔPPL = +0.001"),
     ]):
         ax = axes[idx]
         d = sw[key]
@@ -342,10 +342,7 @@ def make_fig4():
         ax.set_ylim(0, 102)
         ax.set_ylabel("Official AG-News Accuracy (%)")
         ax.set_title(title, fontsize=10)
-        if idx == 0:
-            ax.legend(frameon=False, fontsize=8.5, loc="upper left")
-        else:
-            ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+        ax.legend(frameon=False, fontsize=8.5, loc="upper left")
 
         for b in list(b1) + list(b2):
             h = b.get_height()

@@ -1,268 +1,273 @@
-# Transferless Transfer Learning: Zero-Gradient Cross-Architecture Capability Transplanting via Quiet-Neuron Weight-Space Compilation
+# Transferless Transfer Learning: Zero-Gradient Cross-Architecture Skill Compilation in Weight Space
 
 **Musaddiq Rafi**  
 *Independent Research · December 2026*  
-*Code & Artifacts:* `musaddiq-rafi/transferless-transfer-learning`
+*Code & Artifacts:* `https://github.com/musaddiq-rafi/transferless-transfer-learning`
 
 ---
 
 ## Abstract
 
-Two foundational assumptions govern modern deep learning adaptation: (1) modifying a pretrained neural network's weights to support a downstream task requires gradient descent over labeled target data, and (2) transferring learned parameters between two models requires identical architectures and hidden dimensions. Bridging two previously disconnected lines of 2026 research — *intra-model Weight-Space Programming* and *hook-based cross-architecture activation translation* — we introduce **Transferless Transfer Learning (TTL)**, a strictly gradient-free framework that compiles and transplants learned capabilities permanently across **incompatible Large Language Model (LLM) architectures** with **zero backpropagation**, **zero runtime hooks**, and **zero task labels ever shown to the recipient model**.
-
-Given an arbitrary Donor LLM $A$ (width $d_A$) and an incompatible Recipient LLM $B$ (width $d_B \neq d_A$, different layer count, normalization, activation, and tokenizer), TTL operates in four closed-form steps inside an autograd-blocked sandbox: (i) **unsupervised cross-architecture alignment** via regularized linear translation $M \in \mathbb{R}^{d_B \times d_A}$ over unlabeled prose anchors, (ii) **zero-label pullback transfer** $W_B = M W_A$ of a donor-extracted $K$-class subspace, (iii) **quiet-neuron isolation** selecting the lowest-impact MLP neurons on neutral text, and (iv) **in-place architecture-native key-value compilation** — folding either a $(2K+1)$-neuron Differential GELU circuit (`GPT-2`, `GPT-NeoX`) or a bias-free $(K+1)$-neuron Multiplicative SwiGLU circuit (`Llama`, `Qwen2.5`) directly into unmodified raw checkpoint tensors with zero inference overhead.
-
-Across **four distinct LLM families** (`SmolLM2-135M`, `GPT-2`, `Pythia-160M`, and `Qwen2.5-0.5B`) on official **`GLUE/SST-2`**, **`AG-News`**, and **`WikiText-2`** benchmarks, TTL matches or outperforms well-tuned Rank-8 LoRA while touching only **$0.0027\%$–$0.011\%$** of parameters:
-- On official `GLUE/SST-2`, transplanting from `SmolLM2-135M` ($d=576$) into `GPT-2` ($d=768$) achieves **76.5%** accuracy (**+2.0 pts over Rank-8 LoRA** at 74.5%) with **47× less `WikiText-2` forgetting** ($\Delta\text{PPL} = +0.40$ vs. $+18.63$).
-- On official `AG-News`, zero-label cross-architecture transplants achieve **84.0%** on `GPT-2` and **84.5%** on `Pythia-160M`, **surpassing both recipients' own supervised same-model oracles** (80.5% and 82.5%) with zero `WikiText-2` degradation ($\Delta\text{PPL} = -0.22$ and $+0.04$ vs. $+19.45$ for LoRA).
-- Across every benchmark and architecture pair, TTL beats **matched Random-Direction Controls** (identical prompt gate and token-write wiring, differing only in replacing $W_B = M W_A$ with random directions) by **+30.5 to +62.5 percentage points** (`21.5% → 84.0%`, `30.0% → 84.0%`, `29.2% → 77.5%`), directly refuting both cross-architecture non-specificity concerns (Syed, 2026) and format-only WSP critiques (Ding et al., 2026).
-- On a **6-capability preservation audit** (`HellaSwag`, Factual Knowledge, Python Code, `WikiText-2`, and 20 adversarial colon-ended prompts), TTL preserves all unrelated skills with **80× lower adversarial KL drift** than LoRA ($0.0244$ vs. $1.9515$ nats; 95% vs. 40% Top-1 agreement).
-- In **continual multi-task stacking** (`SST-2` followed by `AG-News` in one checkpoint), TTL suffers **0.0% inter-task forgetting** ($76.5\% \to 76.5\%$) and supports **92.6 ms** per-skill hot-reverts via portable $21$–$48\text{ KB}$ `.ttlpatch` files, whereas Sequential Rank-8 LoRA collapses on Task 1 ($74.5\% \to 51.0\%$, $-23.5\%$) and degrades `WikiText-2` by $+38.26$ PPL (**174× worse**).
-- Extending natively to **modern bias-free SwiGLU + RMSNorm models** with only **$5$ in-place quiet neurons** (zero bias parameters, unchanged tensor shapes), bidirectional `Qwen2.5-0.5B` $\leftrightarrow$ `SmolLM2-135M` transfers reach **84.0%** ($\Delta\text{PPL}=-0.011$) and **77.5%** ($\Delta\text{PPL}=+0.001$; **64.2%** strict 151k-vocab Top-1, surpassing `Qwen2.5`'s own oracle at 60.8%).
-- We also candidly report a **negative boundary result** (single-layer `Instruct - Base` pushforward fails to cure mid-layer generative copying loops, corroborating recent capability-boundary analyses) and release a pluggable **Autonomous LLM Weight-Space Editor (`agent.py`)** verified end-to-end with autonomous rollback and gate hardening.
+Standard adaptation of pretrained language models relies on two assumptions: modifying model weights for a downstream task requires gradient-based optimization over labeled target data, and transferring parameters between checkpoints requires identical architectures and hidden dimensions. Recent studies on weight-space programming (WSP) demonstrate that behaviors can be compiled into sparse feed-forward neurons without backpropagation, yet remain confined to editing a single model at a time; conversely, cross-architecture representation translation transfers linear directions across model families, but requires runtime activation hooks and has been reported to struggle with specificity controls. We introduce **Transferless Transfer Learning (TTL)**, a closed-form, gradient-free compilation framework that bridges these two lines of work to transplant learned multi-class capabilities permanently across incompatible large language model (LLM) architectures—with zero backpropagation, zero inference-time hooks, and zero task labels shown to the recipient model. Given a donor LLM $A$ and an architecturally distinct recipient LLM $B$ (differing in hidden width, depth, normalization, activation function, and tokenizer), TTL fits an unsupervised dual-ridge translation map $\mathbf{M} \in \mathbb{R}^{d_B \times d_A}$ on unlabeled prose anchors, pulls back a donor-extracted task subspace via $\mathbf{W}_B = \mathbf{M}\mathbf{W}_A$, isolates the lowest-impact ("quiet") MLP neurons on neutral text, and folds the resulting context-gated circuit directly into raw recipient weights via either a $(2K+1)$-unit differential GELU construction or an in-place, bias-free $(K+1)$-unit multiplicative SwiGLU construction. Across four model families (SmolLM2-135M, GPT-2, Pythia-160M, and Qwen2.5-0.5B) on official GLUE/SST-2, AG-News, and WikiText-2 benchmarks, TTL matches or exceeds Rank-8 LoRA while modifying only $0.0027\%$–$0.011\%$ of weights, reduces WikiText-2 perplexity degradation by $47\times$–$174\times$, lowers adversarial colon-prompt KL drift by $80\times$ ($0.0244$ vs. $1.9515$ nats), and outperforms matched random-direction controls by $+30.5$ to $+62.5$ percentage points. Under sequential two-task composition, disjoint TTL patches exhibit $0.0\%$ inter-task forgetting and permit reversible skill removal in $92.6\,\text{ms}$, whereas sequential LoRA loses $23.5$ percentage points on the first task. Alongside these gains, we report a negative boundary result in which single-layer instruction-shift pushforward fails to resolve mid-layer generative copying loops, delineating linear readout transfer from multi-layer circuit synthesis.
 
 ---
 
 ## 1. Introduction
 
-For the past decade, transfer learning in deep neural networks has been synonymous with gradient-based optimization: adapt a pretrained model via full fine-tuning, Low-Rank Adaptation (LoRA; Hu et al., 2022), or knowledge distillation by computing backward passes over labeled target data. Similarly, weight-space model merging techniques such as Task Arithmetic (Ilharco et al., 2023) and TIES-Merging (Yadav et al., 2023) require all participating checkpoints to share an identical architecture, layer count, and hidden coordinate basis.
+Adapting pretrained language models to downstream tasks is conventionally synonymous with gradient-based optimization: full fine-tuning, parameter-efficient adaptation such as LoRA (Hu et al., 2022), or knowledge distillation via backpropagation over labeled target examples. Similarly, weight-space model merging techniques—including Task Arithmetic (Ilharco et al., 2023) and TIES-Merging (Yadav et al., 2023)—operate exclusively across checkpoints that share an identical architecture, layer count, and hidden coordinate basis.
 
-In late 2026, Takehi et al. (Nov 2026) sparked rapid interest in *Weight-Space Programming (WSP)* by showing that frontier language models can inspect neural weights directly, synthesize small control policies from scratch, and repair localized reasoning loops in `Qwen3.5-0.8B` by editing $0.016\%$ of weights without gradients. Within weeks, an intense wave of follow-up work formalized closed-form and dormant-neuron weight compilation — including backdoor reprogramming (Lazarus; Zeng et al., 2026), in-context task compilation (Skianis & Likas, 2026; Merzin et al., 2026), deterministic forward-only operators (FWSP; Yao, 2026), Schur-complement capacity release (ASPIRE; Huang et al., 2026), auditable self-gated repair (ModelRx; Zhu et al., 2026), and exact arithmetic circuit grafting (Sah, 2026). Yet **all** of these compilers operate strictly **within a single model** (or re-run executable scripts from scratch on matched-architecture models, as in WeightCode; Li et al., 2026).
+Recent work by Takehi et al. (2026) introduced *weight-space programming (WSP)*, demonstrating that frontier language models can inspect and modify neural network weights directly without gradient descent, including repairing localized reasoning loops in Qwen3.5-0.8B by modifying $0.016\%$ of parameters. Subsequent studies rapidly formalized analytic and dormant-neuron weight compilers for single models: reprogramming dormant final-layer SwiGLU neurons for triggered multi-token payloads (Lazarus; Zeng et al., 2026), compiling in-context learning (ICL) task vectors into near-silent MLP units (Skianis & Likas, 2026) or attention output projections (In-Context Compilation; Merzin et al., 2026), replacing LLM-authored scripts with deterministic forward-only linear-algebra operators (FWSP; Yao, 2026), releasing redundant active neurons via Schur-complement absorption (ASPIRE; Huang et al., 2026), compiling auditable behavioral repairs into self-gated neurons (ModelRx; Zhu et al., 2026), and grafting exact formal arithmetic circuits via width extension (Sah, 2026). Despite their diversity, these compilers all edit a single model using target-model calibration data (or, as in WeightCode by Li et al., 2026, transfer across Vision Transformers by re-executing a synthesis program from scratch on each target network).
 
-In parallel, a separate literature explored linear cross-architecture activation translation across heterogeneous model families (Armstrong et al., 2026; Poppi et al., 2026; Syed, 2026; Bosco & Srinivasan, 2026). However, those methods rely entirely on **runtime inference hooks** rather than permanent weight compilation, and recent controlled audits raised two sharp skeptics' objections: (1) cross-architecture ridge mappings can fail specificity controls against random directions (Syed, 2026) or show near-zero correlation between geometric alignment and behavioral correction (Armstrong et al., 2026), and (2) many agent-written WSP edits act merely as output-format or termination-token rescaling rather than genuine content transfer (*Format-Content Split*; Ding et al., 2026).
+In parallel, motivated by evidence that independently trained models converge toward linearly alignable semantic manifolds (Huh et al., 2024), a separate body of work investigates linear cross-architecture activation translation across heterogeneous model families (Armstrong et al., 2026; Poppi et al., 2026; Syed, 2026; Bosco & Srinivasan, 2026). However, these interventions rely on runtime activation hooks rather than permanent weight updates. Moreover, two recent controlled evaluations have questioned both paradigms: Syed (2026) observed that ridge-mapped cross-architecture misalignment directions failed specificity controls against random directions (while Armstrong et al., 2026 reported near-zero correlation, $r = -0.07$, between alignment fidelity and behavioral correction), and Ding et al. (2026) introduced the *Format-Content Split (FCS)*, showing that agent-authored WSP edits on reasoning benchmarks frequently act as output-format or termination-token rescaling rather than genuine content transfer.
 
-This leaves a clear, unanswered question at the intersection of both literatures: **can direct, permanent weight-space compilation transplant genuine, causally specific multi-class capabilities across completely incompatible pretrained LLM architectures — with zero gradients, zero runtime hooks, zero recipient task labels, and near-zero catastrophic forgetting?**
+This paper connects these two lines of research by asking a concrete question: **can learned multi-class representations be translated across incompatible pretrained LLM architectures and compiled permanently into unmodified recipient weights—with zero gradients, zero runtime hooks, zero recipient task labels, and minimal off-target degradation?**
 
-Two structural obstacles prevent naive cross-architecture weight editing on pretrained networks:
-1. **Arbitrary Coordinate Bases:** Stochastic gradient descent rotates internal representations into arbitrary, model-specific bases; neuron $j$ in a 30-layer Llama model ($d=576$) has no direct correspondence to neuron $j$ in a 12-layer GPT-2 ($d=768$) or 24-layer Qwen2.5 ($d=896$).
-2. **Polysemantic Superposition & Normalization Coupling:** Overwriting active weights corrupts superposed unrelated skills, while LayerNorm and RMSNorm non-linearly rescale residual updates and modern SwiGLU MLPs eliminate additive bias parameters altogether.
+Two structural obstacles prevent naive cross-architecture weight transfer on pretrained transformers:
+1. **Incompatible Coordinate Bases.** Stochastic gradient descent rotates hidden states into arbitrary, model-specific coordinate systems; neuron $j$ in a 30-layer Llama checkpoint ($d=576$) bears no direct correspondence to neuron $j$ in a 12-layer GPT-2 ($d=768$) or a 24-layer Qwen2.5 model ($d=896$).
+2. **Polysemantic Superposition and Normalization Coupling.** Overwriting active MLP units degrades superposed general-language capabilities, while final LayerNorm and RMSNorm non-linearly rescale residual-stream injections—and modern SwiGLU layers remove additive bias parameters entirely.
 
-We resolve both obstacles with **Transferless Transfer Learning (TTL)**, turning cross-architecture transfer into a deterministic, architecture-aware weight compilation pipeline operable either standalone or via any tool-calling frontier LLM.
+We address both obstacles through **Transferless Transfer Learning (TTL)**, a four-stage closed-form compilation pipeline executed inside a strictly gradient-free sandbox (Section 3): (i) unsupervised cross-architecture linear alignment over unlabeled prose anchors, (ii) zero-label linear pullback of a donor-extracted task subspace, (iii) neutral-impact quiet-neuron isolation, and (iv) in-place, architecture-native key-value circuit compilation for both biased GELU and bias-free SwiGLU architectures.
 
-```mermaid
-flowchart LR
-    A["Donor LLM A (e.g., Qwen2.5 d=896 or SmolLM2 d=576)"] -->|Unlabeled WikiText Anchors| M["Closed-Form Cross-Arch Translator M (d_B x d_A)"]
-    B["Recipient LLM B (GPT-2 / Pythia / SmolLM2 / Qwen2.5)"] -->|Unlabeled WikiText Anchors| M
-    A -->|Donor-Only Subspace W_A| P["Zero-Label Pullback W_B = M W_A"]
-    M --> P
-    P --> C["In-Place Quiet-MLP Compiler (GELU 2K+1 or Bias-Free SwiGLU K+1)"]
-    B -->|Lowest-Impact Quiet Units + Context Gate| C
-    C -->|Direct Atomic Weight Fold, 0 Gradients, 0 Hooks| OUT["Patched Recipient B (~0.003%-0.011% Weights, ~0% Forgetting)"]
-```
-
-### Summary of Contributions
-1. **Bridging Cross-Architecture Alignment & Permanent Weight Compilation:** TTL is the first framework to unify unsupervised cross-architecture linear translation ($M \in \mathbb{R}^{d_B \times d_A}$) with zero-label subspace pullback ($W_B = M W_A$) compiled permanently into quiet recipient MLP weights across **4 incompatible LLM families** (`GPT-2`, `GPT-NeoX`, `Llama`, `Qwen2.5`) with zero runtime hooks.
-2. **Super-Oracle Transfer Refuting Specificity & Format-Only Critiques:** Zero-label cross-architecture transplants outperform matched **Random-Direction Controls** by **+30.5 to +62.5 pts** across all four families and **surpass both recipients' own supervised same-model oracles** on official `AG-News`, demonstrating causally specific semantic transfer rather than non-specific perturbation (Syed, 2026) or format/termination recovery (Ding et al., 2026).
-3. **In-Place Bias-Free SwiGLU $(K+1)$-Neuron Signed Readout Circuit:** Beyond our $(2K+1)$-neuron Differential GELU circuit, we derive an **in-place bias-free $(K+1)$-neuron SwiGLU circuit** that combines a homogeneous gate, an implicit-constant vector $u_{\text{task}}$ ($\text{std}=0.0014$–$0.0024$), signed continuous readout in `W_up`, and exact closed-form RMSNorm inversion — halving neuron count with zero bias parameters and zero tensor-shape changes (unlike width-extended exact circuits in Sah, 2026).
-4. **Continual Stacking, Adversarial Preservation, and Portable Patch Algebra:** Across official `GLUE/SST-2`, `AG-News`, `WikiText-2`, `HellaSwag`, Python code, factual recall, and adversarial colon prompts, TTL achieves **47×–174× less general-language forgetting**, **80× lower adversarial KL drift**, **0.0% continual inter-task forgetting**, and **92.6 ms** per-skill hot-reverts via $21$–$48\text{ KB}$ `.ttlpatch.npz` files exposed to an autonomous tool-calling editor (`agent.py`).
-5. **Honest Mechanistic Boundary Mapping:** We candidly document where single-layer weight compilation fails (curing mid-layer generative copying loops in `GPT-2` via 1D `Instruct - Base` pushforward), aligning with recent boundary analyses (Yao, 2026; Ding et al., 2026) to delineate linear readout/routing transfer from deep multi-layer circuit synthesis.
+Our main contributions are as follows:
+1. **Permanent Cross-Architecture Weight Compilation (Section 3, Section 4.1).** We combine unsupervised dual-ridge representation translation ($\mathbf{M} \in \mathbb{R}^{d_B \times d_A}$) with zero-label subspace pullback ($\mathbf{W}_B = \mathbf{M}\mathbf{W}_A$) and quiet-neuron weight folding across four incompatible LLM families (GPT-2, Pythia-160M, SmolLM2-135M, and Qwen2.5-0.5B), eliminating runtime hooks and gradient steps while modifying $0.0027\%$–$0.011\%$ of recipient weights.
+2. **Specificity and Content Verification via Matched Controls (Section 4.1, Section 4.4).** Across all benchmarks and model pairs, TTL outperforms matched random-direction controls—which share the exact same context gate, mode-bias shift, and output-token unembedding wiring—by $+30.5$ to $+62.5$ percentage points, and exceeds the recipients' own supervised same-model baselines on AG-News ($84.0\%$ vs. $80.5\%$ on GPT-2; $84.5\%$ vs. $82.5\%$ on Pythia-160M). These controls isolate genuine cross-architecture semantic content transfer from both non-specific perturbation (Syed, 2026) and format-only recovery (Ding et al., 2026).
+3. **In-Place Bias-Free SwiGLU Readout Circuit (Section 3.4, Section 4.4).** Alongside a $(2K+1)$-unit differential GELU circuit with algebraic common-mode cancellation, we derive a $(K+1)$-unit bias-free multiplicative SwiGLU circuit combining a homogeneous gate, an implicit-constant vector $\mathbf{u}_{\text{task}}$, continuous signed class projections in $\mathbf{W}_{\text{up}}$, and closed-form RMSNorm inversion—halving neuron count relative to GELU without altering tensor shapes (unlike width extension in Sah, 2026).
+4. **Off-Target Preservation, Continual Stacking, and Reversible Patch Algebra (Section 4.2, Section 4.3, Section 4.5).** On a six-capability preservation audit (HellaSwag, factual recall, Python code, WikiText-2, and adversarial colon-ended prompts), TTL reduces adversarial KL drift by $80\times$ relative to Rank-8 LoRA. Under sequential two-task composition—where Skianis & Likas (2026) noted that unconstrained WSP updates rarely stack—disjoint TTL patches achieve $0.0\%$ inter-task forgetting and reversible removal in $92.6\,\text{ms}$ via $21$–$48\,\text{KB}$ `.ttlpatch.npz` files exposed to a tool-calling agent harness (`agent.py`).
+5. **Failure-Mode Characterization (Section 5).** Alongside successes, we document a controlled negative result in which single-layer 1D instruction-shift pushforward fails to cure mid-layer generative copying loops in GPT-2, empirically corroborating recent formal boundaries of single-step forward compilation (Yao, 2026; Ding et al., 2026).
 
 ---
 
 ## 2. Related Work
 
-**Intra-Model Weight-Space Programming & Dormant-Neuron Compilation.** Takehi et al. (Nov 2026) framed *Weight-Space Programming (WSP)* as using frontier LLMs to read, repair, and synthesize neural weights without gradient loops. Subsequent Nov–Dec 2026 works formalized zero-gradient compilation inside a single model: **Lazarus** (Zeng et al., 2026) analytically reprograms fewer than 10 dormant final-layer SwiGLU neurons (`gate`, `up`, `down`) to trigger multi-token backdoor payloads while preserving benign outputs; **Skianis & Likas (2026)** showed frontier LLM editors compile in-context learning (ICL) task vectors into near-silent MLP units keyed to prompt format; **In-Context Compilation (ICC)** (Merzin et al., EMNLP Findings 2026) encodes context-induced shifts via closed-form sparse edits to attention output projections; **FWSP** (Yao, 2026) recasts structured forward-only WSP as deterministic retention-protected linear algebra; **ModelRx** (Zhu et al., 2026) compiles localized LLM repairs into 2–13 self-gated MLP neurons gated by code-enforced regression audits; and **ASPIRE** (Huang et al., 2026) uses Generalized Schur-Complement Absorption to vacate redundant active neurons for composable, reversible rules. In parallel, **Sah (2026)** compiles exact formal arithmetic and Boolean circuits into bias-free SwiGLU/GeGLU layers via axis-aligned width extension ($d \to d+K$), while **WeightCode** (Li et al., 2026) authors reusable Python weight-editing programs that transfer across Vision Transformers by re-executing the script from scratch on each target model. **Distinct from all of these**, TTL compiles *learned semantic representations extracted from an incompatible donor LLM* directly into unmodified recipient checkpoint weights without ever showing task labels to the recipient.
+**Intra-Model Weight-Space Programming and Dormant-Neuron Compilation.** Following Takehi et al. (2026), several concurrent studies formalize gradient-free weight compilation within a single network. Zeng et al. (2026) introduce *Lazarus*, analytically reprogramming fewer than ten distributionally dormant neurons in the final SwiGLU block to emit fixed multi-token backdoor payloads while preserving benign next-token distributions. Skianis & Likas (2026) analyze frontier LLM weight editors across six word-mapping tasks and observe that editors predominantly compile ICL task vectors into near-silent MLP units keyed to prompt format, while noting that independently written single-task updates rarely compose cleanly. Merzin et al. (2026) propose *In-Context Compilation (ICC)*, encoding few-shot context shifts as closed-form sparse edits to attention output projections. Yao (2026) formalizes *Forward Weight-Space Programming (FWSP)* as deterministic, retention-protected linear algebra that runs standalone or as a compiler backend for LLM planners. Zhu et al. (2026) present *ModelRx*, compiling behavioral repairs into $2$–$13$ self-gated MLP neurons protected by automated regression audits, while Huang et al. (2026) introduce *ASPIRE*, applying Generalized Schur-Complement Absorption to vacate redundant active neurons for composable, reversible rules. Concurrently, Sah (2026) compiles exact multi-digit arithmetic and Boolean circuits into bias-free SwiGLU/GeGLU layers via axis-aligned width extension ($d \to d+K$), and Li et al. (2026) propose *WeightCode*, transferring reusable weight-editing Python programs across Vision Transformers by re-executing the script on each target model. Distinct from all of these methods, TTL compiles learned semantic subspaces extracted from an *incompatible donor LLM* directly into unmodified dense recipient weights without exposing task labels to the recipient.
 
-**Cross-Architecture Linear Representation Translation.** Motivated by the Platonic Representation Hypothesis (Huh et al., 2024), recent works fit ridge or orthogonal linear maps across heterogeneous architectures to translate latent vectors at **inference time via runtime hooks**: **Armstrong et al. (EMNLP 2026)** project teacher activations into student spaces for runtime residual substitution but report near-zero correlation between geometric alignment quality and behavioral correction ($r=-0.07$); **Poppi et al. (2026)** transfer safety steering directions from source LLMs to visual generators without target unsafe data; **Bosco & Srinivasan (2026)** rigidly rotate refusal directions between transformers and state-space models (Mamba/RWKV) via detector-triggered runtime hooks; and **Syed (2026)** transfers emergent-misalignment directions across four LLM families via ridge maps but finds cross-architecture directions *fail specificity controls* against random and orthogonal directions. TTL eliminates runtime hooks entirely by folding the pulled-back donor subspace into permanent quiet-neuron weights, and overturns the non-specificity finding via strict matched Random-Direction Controls.
+**Cross-Architecture Representation Alignment and Steering.** Building on evidence of convergent representations across architectures and modalities (Huh et al., 2024; Lenc & Vedaldi, 2015; Moschella et al., 2023), recent studies align latent spaces of heterogeneous models using ridge or orthogonal linear maps for inference-time steering. Armstrong et al. (2026) project teacher activations into student coordinate spaces for runtime residual substitution, reporting a near-zero correlation ($r = -0.07$) between geometric alignment quality and behavioral correction rate. Poppi et al. (2026) transport safety directions from source LLMs to text-to-image and text-to-video generators without target-side unsafe data. Bosco & Srinivasan (2026) demonstrate that a rigid rotation transports refusal directions between transformers and state-space models (Mamba, RWKV) via detector-triggered runtime hooks. Syed (2026) maps emergent-misalignment directions across four LLM families via ridge regression, but concludes that cross-architecture directions fail specificity controls because random and orthogonal directions yield comparable suppression. TTL removes runtime hooks by compiling the pulled-back subspace into permanent quiet-neuron weights, and demonstrates clear specificity over matched random-direction controls.
 
-**Empirical Critiques & Capability Boundaries of WSP.** Crucially, **Ding et al. (Dec 2026)** evaluated agentic WSP against GRPO post-training using the *Format-Content Split (FCS)*, finding that on reasoning benchmarks WSP gains stem predominantly from rescaling one or two termination/tag token embeddings (recovering unparsed answers, comparable to constrained decoding) rather than improving underlying content. Similarly, **Yao (2026)** formalized *subspace entanglement* and *frozen representation span* as structural boundaries of forward-only compilation. Our experimental protocol directly addresses both findings: matched Random-Direction Controls (holding prompt gating and output-token writes fixed) isolate genuine content transfer from format recovery, while our candid negative result (`Smoke Test C3`) empirically maps the same single-layer readout boundary on multi-step generative copying loops.
+**Empirical Critiques and Capability Boundaries.** Ding et al. (2026) evaluate agent-driven WSP against GRPO post-training using the *Format-Content Split (FCS)*, finding that on reasoning benchmarks WSP primarily recovers unparsed answers by rescaling one or two termination or tag embeddings—matching constrained decoding—rather than improving underlying content. Similarly, Yao (2026) formalizes *subspace entanglement* and *frozen representation span* as structural boundaries of forward-only compilation. Our evaluation directly engages both results: matched random-direction controls separate content transfer from format recovery, while our negative result in Section 5 confirms the single-layer boundary on generative copying loops.
 
-**Mechanistic Editing, PEFT, and Model Merging.** TTL builds on the view of transformer MLPs as key-value memories (Geva et al., 2021) writing additively to a residual stream (Elhage et al., 2021), localized rank-one edits (ROME; Meng et al., 2022), and low-dimensional behavioral directions (Arditi et al., 2024). Unlike gradient-based LoRA (Hu et al., 2022), which suffers catastrophic forgetting under sequential updates, or identical-architecture weight merging (Task Arithmetic, Ilharco et al., 2023; TIES-Merging, Yadav et al., 2023), TTL requires zero gradients, crosses arbitrary model families, preserves tensor shapes, and supports millisecond per-skill rollback.
+**Mechanistic Editing, PEFT, and Model Merging.** TTL builds on the key-value memory interpretation of transformer MLPs (Geva et al., 2021), residual-stream circuit analysis (Elhage et al., 2021), closed-form rank-one factual editing (ROME; Meng et al., 2022), and low-dimensional behavioral mediation (Arditi et al., 2024). Unlike gradient-based LoRA (Hu et al., 2022), which suffers sequential forgetting, or same-architecture weight merging (Ilharco et al., 2023; Yadav et al., 2023), TTL requires no gradients, crosses incompatible architectures in place, and supports reversible multi-task stacking (Table 1).
 
-| Paradigm / Representative Work | 0-Grad | No Runtime Hooks | In-Place Shapes | Cross-Arch Pullback | 0 Rec. Labels | Continual Stack & Revert |
+| Paradigm / Representative Work | 0-Grad | No Hooks | In-Place | Cross-Arch | 0 Rec. Labels | Stack & Revert |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **LoRA / PEFT** (Hu et al., 2022) | ✗ | ✓ *(merged)* | ✓ | ✗ | ✗ | ✗ *(−23.5% collapse)* |
-| **Task Arithmetic / TIES** (Ilharco et al., 2023; Yadav et al., 2023) | ✓ *(merge)* | ✓ | ✓ | ✗ | ✗ | Partial *(same-arch)* |
-| **Cross-Arch Steering** (Armstrong et al., 2026; Poppi et al., 2026; Syed, 2026; Bosco & Srinivasan, 2026) | ✓ | ✗ *(hooks)* | ✓ | ✓ | ✓ *(Poppi/Bosco)* | ✗ *(runtime hooks)* |
-| **Intra-Model WSP / Dormant Compilation** (Takehi et al., 2026; Zeng et al., 2026; Skianis & Likas, 2026; Merzin et al., 2026; Yao, 2026; Huang et al., 2026; Zhu et al., 2026) | ✓ | ✓ | ✓ | ✗ *(single model)* | ✗ *(uses target data)* | Partial *(intra-model)* |
-| **Exact SwiGLU Circuit Grafting** (Sah, 2026) | ✓ | ✓ | ✗ *(d → d+K)* | ✗ *(formal spec)* | ✓ *(formal spec)* | Partial |
-| **WeightCode** (Li et al., 2026) | ✓ | ✓ | ✓ | Partial *(rerun code)* | ✗ *(demos/spec)* | ✓ *(intra-modal ViT)* |
-| **TTL (Ours)** | **✓** | **✓** | **✓** | **✓ (4 LLM families)** | **✓** | **✓ (0.0% forget, 92.6 ms)** |
+| LoRA / PEFT (Hu et al., 2022) | ✗ | ✓ *(merged)* | ✓ | ✗ | ✗ | ✗ |
+| Task Arithmetic / TIES (Ilharco et al., 2023; Yadav et al., 2023) | ✓ *(merge)* | ✓ | ✓ | ✗ | ✗ | Partial |
+| Cross-Arch Steering (Armstrong et al., 2026; Poppi et al., 2026; Syed, 2026; Bosco & Srinivasan, 2026) | ✓ | ✗ *(hooks)* | ✓ | ✓ | ✓ *(some)* | ✗ |
+| Intra-Model WSP (Takehi et al., 2026; Zeng et al., 2026; Skianis & Likas, 2026; Merzin et al., 2026; Yao, 2026; Huang et al., 2026; Zhu et al., 2026) | ✓ | ✓ | ✓ | ✗ | ✗ | Partial |
+| Exact SwiGLU Grafting (Sah, 2026) | ✓ | ✓ | ✗ *($d \to d+K$)* | ✗ | ✓ *(spec)* | Partial |
+| WeightCode (Li et al., 2026) | ✓ | ✓ | ✓ | Partial *(rerun)* | ✗ | ✓ |
+| **TTL (Ours)** | **✓** | **✓** | **✓** | **✓ (4 families)** | **✓** | **✓ (0% forget)** |
 
-*Table 1: Positioning Transferless Transfer Learning (TTL) against gradient adaptation, identical-architecture merging, hook-based cross-architecture steering, and concurrent Nov–Dec 2026 Weight-Space Programming systems.*
-
----
-
-## 3. Method: Transferless Transfer Learning (TTL)
-
-### 3.1 Strictly Gradient-Free Sandbox
-All TTL compilation runs inside [`TTLSandbox`](../sandbox.py), which enforces `requires_grad_(False)` across all parameters and monkey-patches `torch.Tensor.backward` to raise `GradientForbiddenError` during every inspection, alignment, and patching operation. Every edit is atomic, supports full checkpoint snapshots and rollback, and accounts for exact forward passes and modified parameter counts.
-
-### 3.2 Unsupervised Cross-Architecture Alignment
-Let $A$ be a Donor LLM with $L_A$ layers and hidden size $d_A$, and $B$ be an incompatible Recipient LLM with $L_B$ layers and hidden size $d_B$ (generally $d_A \neq d_B$, $L_A \neq L_B$, and distinct tokenizers). Given $N$ **unlabeled** anchor texts (generic `WikiText-2` prose plus unlabeled task prompt strings, with zero labels), we collect post-norm MLP input activations $H_A^{(\ell)} \in \mathbb{R}^{N \times d_A}$ at candidate late donor layers $\ell$ and $H_B \in \mathbb{R}^{N \times d_B}$ at recipient's final layer $L_B - 1$.
-
-After centering and RMS-normalizing ($\tilde{H}_B, \tilde{H}_A$), we solve the closed-form dual ridge regression problem:
-$$M_\lambda = \tilde{H}_B^\top \left( \tilde{H}_B \tilde{H}_B^\top + \lambda I_N \right)^{-1} \tilde{H}_A \in \mathbb{R}^{d_B \times d_A}$$
-and rescale $M = (\sigma_A / \sigma_B) M_\lambda$ so that $(H_B - \mu_B) M \approx (H_A - \mu_A)$. Both the regularization $\lambda \in \{1, 5, 15, 50, 150, 500\}$ and the optimal geometric twin layer $\ell_A^*$ are selected strictly via **unsupervised 5-fold cross-validated $R^2$** on the unlabeled anchors (or joint alignment $\times$ donor-CV score inside the autonomous agent).
-
-### 3.3 Zero-Label Pullback Subspace Transfer
-Inside Donor $A$ **only**, we extract a $K$-class task readout subspace $W_A \in \mathbb{R}^{d_A \times K}$ via closed-form 5-fold CV multi-class dual ridge regression on Donor calibration activations (0 gradients). Recipient $B$ **never observes a single task label**. Instead, we transport the skill subspace across architectures via linear pullback:
-$$W_B = \text{col-norm}\!\left( M W_A \right) \in \mathbb{R}^{d_B \times K}$$
-Each class decision threshold $\tau_c = \text{mean}(X_{\text{task}, B} w_{B, c})$ and dispersion scale $s_c = \text{std}(X_{\text{task}, B} w_{B, c})$ are estimated purely from the **unlabeled** task prompt activations in $B$.
-
-### 3.4 Quiet-Neuron Isolation
-To guarantee minimal perturbation to pretrained representations, we pass neutral `WikiText-2` prose through Recipient $B$ and rank every MLP neuron $j \in \{1, \dots, d_{\text{ff}}\}$ in layer $L_B - 1$ by its neutral output impact:
-$$\text{Impact}(j) = \mathbb{E}_{t \sim \text{neutral}}\!\left[|h_j(t)|\right] \cdot \| W_{\text{out}, j} \|_2$$
-We allocate only the $m$ quietest neurons ($m = 2K+1$ for GELU; $m = K+1$ for SwiGLU) as isolated weight-space registers.
-
-### 3.5 Architecture-Native Key-Value Compilation
-
-#### Regime I: $(2K+1)$-Neuron Differential GELU Circuit (`GPT-2`, `GPT-NeoX`)
-For biased GELU MLPs ($\text{MLP}(x) = W_{\text{out}}\,\text{GELU}(W_{\text{in}} x + b)$), we fit a closed-form ridge context gate $w_{\text{ctx}}$ separating unlabeled task prompts $X_{\text{task}}$ from neutral prose tokens $X_{\text{neu}}$, orthogonalize each class direction $w_{B, c} \perp w_{\text{ctx}}$, and scale $\beta_{\text{ctx}}$ until every neutral calibration token satisfies pre-activation $z \le -5.5$ (where $\text{GELU}(-5.5) \approx -10^{-7}$):
-- **Mode neuron ($j_0$):** $z_0(x) = C(x) = \beta_{\text{ctx}}(w_{\text{ctx}}^\top x - \tau_{\text{ctx}})$, writing $v_{\text{mode}}$ (mean LayerNorm-aware unembedding of the $K$ class tokens minus constant unlabeled prior token bias).
-- **Differential class pairs ($j_{c+}, j_{c-}$ for $c = 1 \dots K$):**
-  $$z_{c\pm}(x) = C(x) \pm S_c(x), \qquad v_{c\pm} = \pm a_{\text{cls}} v_{\text{cls}, c}$$
-On neutral text, $C(x) \le -5.5$ silences all $2K+1$ neurons identically. On task prompts ($C(x) \gg 2$), GELU behaves linearly, so the common-mode gate **cancels algebraically**:
-$$\text{GELU}(C(x) + S_c(x)) - \text{GELU}(C(x) - S_c(x)) \approx 2 S_c(x)$$
-driving clean, balanced logit updates along exact LayerNorm-aware unembedding directions $v_t \propto \text{zero-mean}(g \odot (W_{\text{lm}}[t] - \bar{W}_{\text{lm}}))$.
-
-#### Regime II: In-Place Bias-Free $(K+1)$-Neuron Multiplicative SwiGLU Circuit (`Llama`, `SmolLM2`, `Qwen2.5`)
-Modern LLMs omit MLP bias terms entirely and replace GELU + LayerNorm with SwiGLU + RMSNorm:
-$$\text{MLP}(x) = W_{\text{down}}\Big(\text{SiLU}(W_{\text{gate}} x) \odot (W_{\text{up}} x)\Big)$$
-We turn this apparent constraint into a **2× efficiency advantage** while operating strictly **in-place** inside unmodified dense weight tensors (requiring neither the hidden-width expansion $d \to d+K$ of Sah, 2026 nor constant positive `up`-projections limited to fixed trigger payloads as in Zeng et al., 2026):
-1. **Bias-Free Homogeneous Gate ($w_{\text{gate}}$):** Exploiting the anisotropic cone of post-RMSNorm activations, weighted un-centered ridge solves for a pure linear vector $w_{\text{gate}}$ (shifted via an implicit-constant vector $u_{\text{all}}$ satisfying $X_{\text{all}} u_{\text{all}} \approx \mathbf{1}$) such that $w_{\text{gate}}^\top x_{\text{task}} \gg 0$ and $w_{\text{gate}}^\top x_{\text{neu}} \le -9.5$ ($\text{SiLU}(-9.5) \approx -0.0007$).
-2. **Bias-Free Implicit Constant ($u_{\text{task}}$):** Solving $(X_{\text{task}}^\top X_{\text{task}} + \lambda I) u_{\text{task}} = X_{\text{task}}^\top \mathbf{1}$ yields a virtually exact virtual bias across unseen task prompts (empirical $\text{std}(X_{\text{task}} u_{\text{task}}) = 0.0014$–$0.0024$).
-3. **Single-Neuron Signed Class Readout ($K+1$ neurons total!):** Because SwiGLU multiplies $\text{SiLU}(W_{\text{gate}} x)$ by $W_{\text{up}} x$, a **single quiet neuron per class** implements gated *continuous signed* readout natively:
-   $$W_{\text{gate}}[j_c] = \beta_{\text{gate}} w_{\text{gate}}, \qquad W_{\text{up}}[j_c] = \frac{w_{B, c} - \tau_c u_{\text{task}}}{s_c \cdot \overline{\text{SiLU}(C)}}, \qquad W_{\text{down}}[:, j_c] = R_{\text{cls}}\, v_{\text{cls}, c}$$
-4. **Exact Closed-Form RMSNorm Inversion:** Measuring the recipient's pre-RMSNorm residual RMS ($\text{rms}_h$) and unlabeled logit gap $G_{\text{gap}}$ to current Top-1, the required write norm $R$ accounting for RMSNorm denominator growth is solved analytically:
-   $$R = \frac{a \cdot \text{rms}_h}{\sqrt{\max(0.25,\; 1 - a^2 / d_B)}}, \qquad a = \frac{\Delta_{\text{target}}}{\text{gain}}$$
-
-### 3.6 Portable Patch Algebra & Autonomous LLM Editor
-Each compiled edit is serialized into a compressed `.ttlpatch.npz` file ($21$–$48\text{ KB}$) storing only `(layer, unit_indices, keys/gates, biases/ups, values/downs, metadata)`. Multiple skills occupy disjoint quiet neurons with mutual-exclusion gates, enabling continual multi-task stacking and instant `git revert`-style removal. Our tool harness ([`agent.py`](../agent.py)) exposes 8 structured JSON tools (`inspect_models`, `probe_alignment`, `extract_donor_skill`, `locate_quiet_neurons`, `compile_and_patch`, `verify_checkpoint`, `rollback`, `export_patch`) to any provider (`gemini`, `openai`-compatible, or a 0-credit deterministic `demo` policy).
+*Table 1: Structural comparison of Transferless Transfer Learning (TTL) with parameter-efficient fine-tuning, weight merging, hook-based cross-architecture steering, and concurrent 2026 weight-space programming frameworks.*
 
 ---
 
-## 4. Experiments and Results
+## 3. Method: Transferless Transfer Learning
 
-All experiments use deterministic seeds (`seed=42`), strictly disjoint train/validation/test splits from official HuggingFace datasets (`nyu-mll/glue` SST-2, `fancyzhx/ag_news`, `Salesforce/wikitext` `wikitext-2-raw-v1`, `Rowan/hellaswag`), and verify `.backward()` blocking on every model. Fair gradient baselines use well-tuned Rank-8 LoRA ($\alpha=16$) on Layers 10–11 MLPs trained with AdamW ($\text{lr}=3\times 10^{-4}$, cosine decay, gradient clipping $1.0$).
+### 3.1 Problem Formulation and Gradient-Free Sandbox
 
-### 4.1 Official Public Benchmarks Across 3 LLM Families (`SST-2` & `AG-News`)
+Let $A$ denote a pretrained donor LLM with $L_A$ transformer blocks and hidden dimension $d_A$, and let $B$ denote a pretrained recipient LLM with $L_B$ blocks, hidden dimension $d_B$ (in general $d_A \neq d_B$, $L_A \neq L_B$), and potentially different normalization, activation function, and vocabulary. For a $K$-class text task whose candidate labels correspond to single output tokens $\{t_1, \dots, t_K\}$ in $B$'s vocabulary, we assume access to: (i) a small labeled calibration set $\mathcal{D}_{\text{cal}}$ evaluated **only** on donor $A$, (ii) unlabeled task-formatted prompts $\mathcal{X}_{\text{task}}$ and neutral prose $\mathcal{X}_{\text{neu}}$ evaluated on both $A$ and $B$, and (iii) zero task labels and zero gradient evaluations on recipient $B$.
+
+All inspection, alignment, and compilation operations execute inside `TTLSandbox` ([`sandbox.py`](../sandbox.py)), which sets `requires_grad_(False)` on every parameter and overrides `torch.Tensor.backward` to raise `GradientForbiddenError`. The sandbox tracks exact forward-pass and modified-parameter counts and supports atomic checkpoint snapshots and rollback.
+
+### 3.2 Unsupervised Cross-Architecture Alignment and Subspace Pullback
+
+To bridge the distinct coordinate bases of $A$ and $B$, we pass $N$ **unlabeled** anchor strings (generic WikiText-2 prose combined with unlabeled task-formatted prompts) through both models and record final-token post-norm MLP inputs $\mathbf{H}_A^{(\ell)} \in \mathbb{R}^{N \times d_A}$ across candidate late donor layers $\ell$ and $\mathbf{H}_B \in \mathbb{R}^{N \times d_B}$ at the recipient's final layer $L_B - 1$. Centering each matrix by its column mean ($\bm{\mu}_A, \bm{\mu}_B$) and scaling by its root-mean-square norm ($\sigma_A, \sigma_B$) produces standardized matrices $\tilde{\mathbf{H}}_A, \tilde{\mathbf{H}}_B$. We solve the closed-form dual ridge problem
+$$\mathbf{M}_\lambda = \tilde{\mathbf{H}}_B^\top \left( \tilde{\mathbf{H}}_B \tilde{\mathbf{H}}_B^\top + \lambda \mathbf{I}_N \right)^{-1} \tilde{\mathbf{H}}_A \in \mathbb{R}^{d_B \times d_A}, \qquad \mathbf{M} = \frac{\sigma_A}{\sigma_B} \mathbf{M}_\lambda,$$
+such that $(\mathbf{H}_B - \bm{\mu}_B)\mathbf{M} \approx \mathbf{H}_A - \bm{\mu}_A$. Both the regularization parameter $\lambda \in \{1, 5, 15, 50, 150, 500\}$ and the donor source layer $\ell_A^*$ are selected via unsupervised 5-fold cross-validated $R^2$ on the unlabeled anchors (or a joint alignment-and-donor-CV score inside the autonomous agent).
+
+Within donor $A$ alone, we extract a $K$-class linear readout subspace $\mathbf{W}_A \in \mathbb{R}^{d_A \times K}$ via closed-form 5-fold CV multi-class dual ridge regression on donor calibration activations. Recipient $B$ never observes a task label; instead, we transport the donor's decision geometry into $B$'s coordinate basis via linear pullback:
+$$\mathbf{W}_B = \mathrm{col\text{-}norm}\!\left( \mathbf{M}\mathbf{W}_A \right) \in \mathbb{R}^{d_B \times K}.$$
+Class centering thresholds $\tau_c = \mathrm{mean}(\mathbf{X}_{\text{task}, B}\mathbf{w}_{B,c})$ and dispersion scales $s_c = \mathrm{std}(\mathbf{X}_{\text{task}, B}\mathbf{w}_{B,c})$ are estimated solely from unlabeled task-prompt activations in $B$.
+
+### 3.3 Quiet-Neuron Selection
+
+To avoid perturbing active superposed features in the recipient, we pass neutral WikiText-2 prose through $B$ and score each neuron $j \in \{1, \dots, d_{\text{ff}}\}$ in the final MLP block $L_B - 1$ by its expected output norm on neutral tokens:
+$$\mathrm{Impact}(j) = \mathbb{E}_{t \sim \mathcal{X}_{\text{neu}}}\!\left[|h_j(t)|\right] \cdot \|\mathbf{w}_{\text{out}, j}\|_2.$$
+We allocate the $m$ lowest-impact ("quiet") neurons ($m = 2K+1$ for GELU; $m = K+1$ for SwiGLU) as isolated weight-space registers, leaving all remaining parameters untouched.
+
+### 3.4 Architecture-Native Key-Value Compilation
+
+We compile the pulled-back subspace $\mathbf{W}_B$ directly into the allocated final-layer MLP neurons using one of two closed-form constructions matched to the recipient architecture.
+
+**Regime I: $(2K+1)$-Unit Differential GELU Circuit (GPT-2, Pythia).** For biased GELU blocks, $\mathrm{MLP}(\mathbf{x}) = \mathbf{W}_{\text{out}}\,\mathrm{GELU}(\mathbf{W}_{\text{in}}\mathbf{x} + \mathbf{b})$, we fit a closed-form ridge context gate $\mathbf{w}_{\text{ctx}}$ separating unlabeled task-prompt final states $\mathbf{X}_{\text{task}}$ from neutral prose states $\mathbf{X}_{\text{neu}}$. Each pulled-back class vector is orthogonalized against the gate ($\mathbf{w}_{B,c} \perp \mathbf{w}_{\text{ctx}}$), and the gate slope $\beta_{\text{ctx}}$ is scaled so that every neutral calibration token satisfies pre-activation $z \le -5.5$ (where $\mathrm{GELU}(-5.5) \approx -10^{-7}$). We write:
+- **One mode unit ($j_0$):** $z_0(\mathbf{x}) = C(\mathbf{x}) = \beta_{\text{ctx}}(\mathbf{w}_{\text{ctx}}^\top \mathbf{x} - \tau_{\text{ctx}})$, whose output column $\mathbf{v}_{\text{mode}}$ writes the mean LayerNorm-aware unembedding direction of the $K$ label tokens minus the recipient's constant unlabeled prior bias.
+- **$K$ differential class pairs ($j_{c+}, j_{c-}$ for $c = 1, \dots, K$):**
+  $$z_{c\pm}(\mathbf{x}) = C(\mathbf{x}) \pm S_c(\mathbf{x}), \qquad \mathbf{v}_{c\pm} = \pm a_{\text{cls}} \mathbf{v}_{\text{cls}, c},$$
+  where $S_c(\mathbf{x}) = (\mathbf{w}_{B,c}^\top \mathbf{x} - \tau_c) / s_c$ is the standardized class projection and $\mathbf{v}_{\text{cls}, c} \propto \mathrm{zero\text{-}mean}(\bm{\gamma} \odot (\mathbf{W}_{\text{lm}}[t_c] - \bar{\mathbf{W}}_{\text{lm}}))$ accounts for final LayerNorm scaling $\bm{\gamma}$.
+
+On neutral prose, $C(\mathbf{x}) \le -5.5$ keeps all $2K+1$ units inactive. On task prompts ($C(\mathbf{x}) \gg 2$), GELU operates in its linear regime, so the common-mode gate cancels algebraically within each pair:
+$$\mathrm{GELU}(C(\mathbf{x}) + S_c(\mathbf{x})) - \mathrm{GELU}(C(\mathbf{x}) - S_c(\mathbf{x})) \approx 2 S_c(\mathbf{x}),$$
+producing balanced, signed logit shifts along the $K$ class unembedding directions.
+
+**Regime II: In-Place Bias-Free $(K+1)$-Unit Multiplicative SwiGLU Circuit (SmolLM2, Qwen2.5).** Modern transformer families omit MLP bias terms and combine SwiGLU with RMSNorm:
+$$\mathrm{MLP}(\mathbf{x}) = \mathbf{W}_{\text{down}}\Big(\mathrm{SiLU}(\mathbf{W}_{\text{gate}}\mathbf{x}) \odot (\mathbf{W}_{\text{up}}\mathbf{x})\Big).$$
+Rather than expanding hidden width ($d \to d+K$; Sah, 2026) or setting $\mathbf{W}_{\text{gate}}$ and $\mathbf{W}_{\text{up}}$ to the same separating vector to yield a strictly nonnegative fixed-payload spike (Zeng et al., 2026), we decouple the gate and up projections so that each class requires only **one** quiet neuron implementing a gated continuous *signed* readout in place:
+1. **Homogeneous Context Gate ($\mathbf{w}_{\text{gate}}$).** Exploiting the anisotropic cone of post-RMSNorm activations, weighted un-centered ridge regression yields a bias-free gate vector (shifted via an implicit-constant vector $\mathbf{u}_{\text{all}}$ satisfying $\mathbf{X}_{\text{all}}\mathbf{u}_{\text{all}} \approx \mathbf{1}$) such that $\mathbf{w}_{\text{gate}}^\top \mathbf{x}_{\text{task}} \gg 0$ and $\mathbf{w}_{\text{gate}}^\top \mathbf{x}_{\text{neu}} \le -9.5$ ($\mathrm{SiLU}(-9.5) \approx -7 \times 10^{-4}$).
+2. **Implicit Virtual Bias ($\mathbf{u}_{\text{task}}$).** Solving $(\mathbf{X}_{\text{task}}^\top \mathbf{X}_{\text{task}} + \lambda \mathbf{I})\mathbf{u}_{\text{task}} = \mathbf{X}_{\text{task}}^\top \mathbf{1}$ provides a stable linear constant functional over unseen task prompts (empirical $\mathrm{std}(\mathbf{X}_{\text{task}}\mathbf{u}_{\text{task}}) \in [0.0014, 0.0024]$).
+3. **Single-Unit Signed Class Readout ($K+1$ units total).** One mode unit ($j_0$) uses $\mathbf{W}_{\text{up}}[j_0] \propto \mathbf{u}_{\text{task}}$, while each class unit $j_c$ encodes a zero-centered signed score in $\mathbf{W}_{\text{up}}$:
+   $$\mathbf{W}_{\text{gate}}[j_c] = \beta_{\text{gate}} \mathbf{w}_{\text{gate}}, \qquad \mathbf{W}_{\text{up}}[j_c] = \frac{\mathbf{w}_{B,c} - \tau_c \mathbf{u}_{\text{task}}}{s_c \cdot \overline{\mathrm{SiLU}(C)}}, \qquad \mathbf{W}_{\text{down}}[:, j_c] = R_{\text{cls}}\,\mathbf{v}_{\text{cls}, c}.$$
+4. **Closed-Form RMSNorm Inversion.** Because adding an orthogonal residual update of norm $R$ increases the RMSNorm denominator from $\mathrm{rms}_h$ to $\sqrt{\mathrm{rms}_h^2 + R^2/d_B}$, we solve analytically for the required write norm $R$ given the desired logit shift $\Delta_{\text{target}}$ and unit-norm logit gain:
+   $$R = \frac{a \cdot \mathrm{rms}_h}{\sqrt{\max(0.25,\; 1 - a^2/d_B)}}, \qquad a = \frac{\Delta_{\text{target}}}{\mathrm{gain}}.$$
+
+### 3.5 Portable Patch Serialization and Tool-Calling Harness
+
+Each compiled skill serializes to a compressed `.ttlpatch.npz` file ($21$–$48\,\text{KB}$) containing the target layer index, allocated unit indices, updated weight rows/columns, and provenance metadata. Assigning multiple tasks to disjoint quiet-neuron sets with mutually exclusive context gates enables sequential composition and exact single-skill rollback. We also wrap the eight compilation primitives (`inspect_models`, `probe_alignment`, `extract_donor_skill`, `locate_quiet_neurons`, `compile_and_patch`, `verify_checkpoint`, `rollback`, `export_patch`) in a provider-agnostic JSON tool harness (`agent.py`) supporting Gemini, OpenAI-compatible APIs, and a deterministic zero-cost policy (`--provider demo`).
+
+---
+
+## 4. Experiments
+
+### 4.1 Experimental Setup
+
+**Models.** We evaluate four open-weight pretrained LLMs spanning four distinct architectural families, widths, depths, and vocabularies: SmolLM2-135M and SmolLM2-135M-Instruct (Llama architecture, 30 layers, $d=576$, SwiGLU/RMSNorm, 49,152 vocab), GPT-2 (12 layers, $d=768$, GELU/LayerNorm, 50,257 vocab), Pythia-160M (GPT-NeoX, 12 layers, $d=768$, GELU/LayerNorm, 50,304 vocab), and Qwen2.5-0.5B (Qwen2, 24 layers, $d=896$, bias-free SwiGLU/RMSNorm, 151,936 vocab, 494M parameters).
+
+**Datasets and Evaluation.** All evaluations use deterministic splits (`seed=42`) from official HuggingFace benchmarks: GLUE/SST-2 (200 official validation examples; 64 donor calibration examples), AG-News (200 official test examples for GELU and Qwen2.5 $\to$ SmolLM2; 120 stratified test examples for SmolLM2 $\to$ Qwen2.5; 80 donor calibration examples), WikiText-2 (`wikitext-2-raw-v1`, 30 validation passages for general language modeling perplexity), and HellaSwag (100 official validation items). All calibration and evaluation splits are strictly disjoint.
+
+**Baselines and Controls.** We compare TTL against four reference conditions: (i) **Base Recipient** (unedited model), (ii) **Matched Random-Direction Control** (identical quiet neurons, context gate, mode-bias shift, and output-token unembedding columns as TTL, replacing only the pulled-back subspace $\mathbf{W}_B = \mathbf{M}\mathbf{W}_A$ with random orthogonal directions to control for prompt-gating and output-format effects), (iii) **Same-Model Supervised Oracle** (our 0-gradient quiet-neuron compiler calibrated directly on the recipient's own labeled examples), and (iv) **Rank-8 LoRA** (Hu et al., 2022; $\alpha=16$ applied to Layers 10–11 MLP projections, trained with AdamW, $\mathrm{lr}=3\times 10^{-4}$, cosine schedule, gradient clipping $1.0$, on the identical labeled training split—512 gradient steps on SST-2 and 640 on AG-News).
+
+**Metrics.** We report $K$-way accuracy (argmax restricted to the $K$ class tokens), strict full-vocabulary Top-1 accuracy (argmax over the entire 49k–152k vocabulary), WikiText-2 perplexity and its change $\Delta\text{PPL}$ relative to the unedited model, and—for our off-target audit—HellaSwag accuracy, 25 zero-shot factual completions, perplexity across 20 Python code snippets, and mean next-token KL divergence and Top-1 agreement on 20 adversarial non-target prompts ending in a colon (`\nAnswer:`, `\nFrench:`, `\nSummary:`, `def ...:`).
+
+### 4.2 Cross-Architecture Transfer on Official Public Benchmarks
 
 ![Cross-Architecture Official Public Benchmarks](figures/fig1_cross_arch_public_benchmarks.png)
-*Figure 1: Official `GLUE/SST-2` (200 val) and `AG-News` (200 test) cross-architecture zero-gradient transfers from `SmolLM2-135M-Instruct` ($d=576$, Llama) into `GPT-2` ($d=768$) and `Pythia-160M` ($d=768$, GPT-NeoX), alongside official `WikiText-2` validation perplexity forgetting vs. Rank-8 LoRA.*
+*Figure 1: Zero-gradient, zero-recipient-label cross-architecture transfer from SmolLM2-135M-Instruct ($d=576$) into GPT-2 and Pythia-160M ($d=768$) on official GLUE/SST-2 (200 validation) and AG-News (200 test), alongside WikiText-2 perplexity degradation relative to Rank-8 LoRA.*
 
-| Benchmark & Method | K-Way Acc | Top-1 (50k) | `WikiText-2` PPL ($\Delta$) | Rec. Labels | Backprop | % Weights |
+| Benchmark & Method | K-Way (%) ↑ | Top-1 (%) ↑ | WT2 PPL ($\Delta$) ↓ | Rec. Labels | Grad. Steps | Edited (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **SST-2** · Base `GPT-2` | 59.0% | 0.0% | 72.59 (+0.00) | 0 | 0 | 0.00000% |
-| **SST-2** · `GPT-2` Random Control (5n) | 46.0% | 46.0% | 73.04 (+0.45) | 0 | 0 | 0.00618% |
-| **SST-2** · **`GPT-2` TTL Cross-Arch (`SmolLM2 → GPT-2`)** | **76.5%** | **76.5%** | **72.99 (+0.40)** | **0** | **0** | **0.00618%** |
-| **SST-2** · `GPT-2` Same-Model Oracle (0-Grad) | 80.5% | 80.5% | 72.61 (+0.02) | 64 | 0 | 0.00618% |
-| **SST-2** · `GPT-2` Rank-8 LoRA (L10–11, AdamW) | 74.5% | 74.5% | 91.23 (+18.63) | 64 | 512 | 0.09860% |
-| **SST-2** · Base `Pythia-160M` (GPT-NeoX) | 53.0% | 0.0% | 69.56 (+0.00) | 0 | 0 | 0.00000% |
-| **SST-2** · `Pythia-160M` Random Control (5n) | 57.0% | 57.0% | 74.03 (+4.47) | 0 | 0 | 0.00473% |
-| **SST-2** · **`Pythia-160M` TTL Cross-Arch (`SmolLM2 → Pythia`)** | **71.5%** | **71.5%** | **71.12 (+1.56)** | **0** | **0** | **0.00473%** |
-| **AG-News** · Base `GPT-2` | 64.0% | 0.0% | 72.59 (+0.00) | 0 | 0 | 0.00000% |
-| **AG-News** · `GPT-2` Random Control (9n) | 21.5% | 20.0% | 72.37 (−0.22) | 0 | 0 | 0.01112% |
-| **AG-News** · **`GPT-2` TTL Cross-Arch (`SmolLM2 → GPT-2`)** | **84.0%** | **83.5%** | **72.37 (−0.22)** | **0** | **0** | **0.01112%** |
-| **AG-News** · `GPT-2` Same-Model Oracle (0-Grad) | 80.5% | 80.0% | 72.37 (−0.22) | 80 | 0 | 0.01112% |
-| **AG-News** · `GPT-2` Rank-8 LoRA (L10–11, AdamW) | 84.0% | 84.0% | 92.04 (+19.45) | 80 | 640 | 0.09860% |
-| **AG-News** · Base `Pythia-160M` (GPT-NeoX) | 50.0% | 0.0% | 69.56 (+0.00) | 0 | 0 | 0.00000% |
-| **AG-News** · `Pythia-160M` Random Control (9n) | 44.0% | 44.0% | 69.60 (+0.04) | 0 | 0 | 0.00852% |
-| **AG-News** · **`Pythia-160M` TTL Cross-Arch (`SmolLM2 → Pythia`)** | **84.5%** | **84.5%** | **69.60 (+0.04)** | **0** | **0** | **0.00852%** |
-| **AG-News** · `Pythia-160M` Same-Model Oracle (0-Grad) | 82.5% | 82.5% | 69.60 (+0.04) | 80 | 0 | 0.00852% |
+| **SST-2** · Base GPT-2 | 59.0 | 0.0 | 72.59 (+0.00) | 0 | 0 | 0.0000 |
+| **SST-2** · GPT-2 Random Control (5 units) | 46.0 | 46.0 | 73.04 (+0.45) | 0 | 0 | 0.0062 |
+| **SST-2** · **GPT-2 TTL (`SmolLM2 → GPT-2`, 5 units)** | **76.5** | **76.5** | **72.99 (+0.40)** | **0** | **0** | **0.0062** |
+| **SST-2** · GPT-2 Same-Model Oracle (5 units) | 80.5 | 80.5 | 72.61 (+0.02) | 64 | 0 | 0.0062 |
+| **SST-2** · GPT-2 Rank-8 LoRA (L10–11) | 74.5 | 74.5 | 91.23 (+18.63) | 64 | 512 | 0.0986 |
+| **SST-2** · Base Pythia-160M | 53.0 | 0.0 | 69.56 (+0.00) | 0 | 0 | 0.0000 |
+| **SST-2** · Pythia-160M Random Control (5 units) | 57.0 | 57.0 | 74.03 (+4.47) | 0 | 0 | 0.0047 |
+| **SST-2** · **Pythia-160M TTL (`SmolLM2 → Pythia`, 5 units)** | **71.5** | **71.5** | **71.12 (+1.56)** | **0** | **0** | **0.0047** |
+| **AG-News** · Base GPT-2 | 64.0 | 0.0 | 72.59 (+0.00) | 0 | 0 | 0.0000 |
+| **AG-News** · GPT-2 Random Control (9 units) | 21.5 | 20.0 | 72.37 (−0.22) | 0 | 0 | 0.0111 |
+| **AG-News** · **GPT-2 TTL (`SmolLM2 → GPT-2`, 9 units)** | **84.0** | **83.5** | **72.37 (−0.22)** | **0** | **0** | **0.0111** |
+| **AG-News** · GPT-2 Same-Model Oracle (9 units) | 80.5 | 80.0 | 72.37 (−0.22) | 80 | 0 | 0.0111 |
+| **AG-News** · GPT-2 Rank-8 LoRA (L10–11) | 84.0 | 84.0 | 92.04 (+19.45) | 80 | 640 | 0.0986 |
+| **AG-News** · Base Pythia-160M | 50.0 | 0.0 | 69.56 (+0.00) | 0 | 0 | 0.0000 |
+| **AG-News** · Pythia-160M Random Control (9 units) | 44.0 | 44.0 | 69.60 (+0.04) | 0 | 0 | 0.0085 |
+| **AG-News** · **Pythia-160M TTL (`SmolLM2 → Pythia`, 9 units)** | **84.5** | **84.5** | **69.60 (+0.04)** | **0** | **0** | **0.0085** |
+| **AG-News** · Pythia-160M Same-Model Oracle (9 units) | 82.5 | 82.5 | 69.60 (+0.04) | 80 | 0 | 0.0085 |
 
-**Key Observations:**
-1. **Beating & Matching Rank-8 LoRA with 0 Gradients and 0 Recipient Labels:** On `SST-2`, TTL beats Rank-8 LoRA (**76.5%** vs. **74.5%**) using **16× fewer modified weights** and **47× less `WikiText-2` forgetting** ($+0.40$ vs. $+18.63$). On `AG-News`, TTL matches LoRA (**84.0%**) with **zero forgetting** ($-0.22$ vs. $+19.45$).
-2. **Super-Oracle Cross-Architecture Transfer:** Strikingly, on `AG-News`, zero-label pullback transfer from `SmolLM2-135M` outperforms **both** `GPT-2` (**84.0%** vs. **80.5%**) and `Pythia-160M` (**84.5%** vs. **82.5%**) calibrated directly on their own supervised labels — indicating that `SmolLM2`'s cleaner semantic cluster geometry acts as a superior regularizer when pulled back through $M$.
-3. **Refuting Non-Specificity (Syed, 2026) and Format-Only Critiques (Ding et al., 2026):** Every Random Control installs the **identical** context gate, mode-bias shift, and class-token unembedding rows, differing *only* by substituting random orthogonal vectors for $W_B = M W_A$. Whereas format/termination rescaling alone would lift Random Control and TTL equally, TTL outperforms Random Control by **+30.5 pts** on `SST-2` (`GPT-2`: 76.5% vs. 46.0%), **+62.5 pts** on `AG-News` (`GPT-2`: 84.0% vs. 21.5%), and **+40.5 pts** on `Pythia-160M` (84.5% vs. 44.0%) — proving causally specific semantic content is genuinely transferred across architectures.
+*Table 2: Official public benchmark accuracy, strict full-vocabulary Top-1 accuracy, and WikiText-2 perplexity change ($\Delta$) when transferring from SmolLM2-135M-Instruct ($d=576$) into GPT-2 and Pythia-160M ($d=768$). Arrows ($\uparrow/\downarrow$) denote preferred directions.*
 
-### 4.2 6-Capability Preservation & Adversarial Forgetting Audit
+Table 2 and Figure 1 show three primary findings:
+1. **Competitive Accuracy with Minimal Perplexity Degradation.** On SST-2, zero-label TTL from SmolLM2-135M into GPT-2 achieves $76.5\%$ accuracy (+2.0 percentage points over Rank-8 LoRA at $74.5\%$) while editing $16\times$ fewer parameters ($0.0062\%$ vs. $0.0986\%$) and incurring $47\times$ smaller WikiText-2 perplexity degradation ($\Delta\text{PPL} = +0.40$ vs. $+18.63$). On AG-News, TTL matches Rank-8 LoRA on GPT-2 ($84.0\%$, $83.5\%$ strict Top-1) and reaches $84.5\%$ on Pythia-160M with negligible perplexity shift ($\Delta\text{PPL} = -0.22$ and $+0.04$, vs. $+19.45$ for LoRA).
+2. **Exceeding Same-Model Supervised Calibration.** On AG-News, zero-label cross-architecture transfer outperforms calibrating each recipient directly on its own 80 labeled examples ($84.0\%$ vs. $80.5\%$ on GPT-2; $84.5\%$ vs. $82.5\%$ on Pythia-160M). This suggests that pulling back a cleaner semantic subspace from a deeper donor model acts as an effective geometric regularizer in the low-data regime.
+3. **Specificity and Content Separation via Matched Controls.** Because every Random Control uses the identical context gate, mode-bias shift, and output-token unembedding wiring, pure format or termination recovery (Ding et al., 2026) or non-specific residual perturbation (Syed, 2026) would benefit both conditions equally. Instead, TTL exceeds its matched Random Control by $+30.5$ percentage points on SST-2 (GPT-2: $76.5\%$ vs. $46.0\%$), $+62.5$ points on AG-News (GPT-2: $84.0\%$ vs. $21.5\%$), and $+40.5$ points on Pythia-160M ($84.5\%$ vs. $44.0\%$), confirming that specific semantic information is transmitted across architectures.
 
-To verify that surgical edits do not silently harm unrelated capabilities — especially prompts sharing structural formatting (a trailing colon `:`) — we audit `GPT-2` (`AG-News` installed) across **100 official `HellaSwag` validation items**, **25 zero-shot factual completions**, **20 Python code snippets**, **30 `WikiText-2` validation paragraphs**, and **20 adversarial non-target colon-ended prompts** (`\nAnswer:`, `\nFrench:`, `\nSummary:`, `def ...:`).
+### 4.3 Off-Target Capability Preservation and Adversarial Specificity
 
-![6-Capability Preservation and Adversarial Forgetting Check](figures/fig2_capability_preservation.png)
-*Figure 2: Unrelated capability preservation on `GPT-2` after installing `AG-News`. TTL preserves Python code, `WikiText-2`, `HellaSwag`, and factual recall while reducing adversarial colon KL drift by **80×** compared to Rank-8 LoRA.*
+Because the AG-News context gate triggers on prompts ending in a colon (`:`), a natural concern is false activation on unrelated colon-terminated inputs such as code definitions or question-answering templates. Table 3 and Figure 2 audit GPT-2 (with AG-News compiled) across six capability and specificity suites.
 
-| Model (`AG-News` Installed on `GPT-2`) | Target `AG-News` | `HellaSwag` (100) | Facts (25) | Python Code PPL | `WikiText-2` PPL | Adv-Colon KL | Colon Agree | False Trig. |
+![Off-Target Capability Preservation and Adversarial Specificity](figures/fig2_capability_preservation.png)
+*Figure 2: Off-target capability preservation on GPT-2 after installing AG-News. TTL preserves Python code and WikiText-2 perplexity while reducing adversarial colon-prompt KL drift by $80\times$ relative to Rank-8 LoRA.*
+
+| Model (AG-News Installed on GPT-2) | AG-News (%) ↑ | HellaSwag (%) ↑ | Facts (%) ↑ | Code PPL ↓ | WT2 PPL ↓ | Adv. KL ↓ | Agree (%) ↑ | False Trig. ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Base `GPT-2` (Untouched) | 64.0% (0.0% T1) | 21.0% | 32.0% | 24.32 | 72.59 | 0.0000 | 100.0% | N/A |
-| **TTL Cross-Arch (Std Gate, 9n)** | **84.0%** (83.5%) | **22.0%** | **36.0%** | **23.86** | **72.37** | **0.0258** | **95.0%** | 10.0% (2/20) |
-| **TTL Cross-Arch (Hard Gate, 9n)** | **83.5%** (82.0%) | **22.0%** | **36.0%** | **23.86** | **72.37** | **0.0244** | **95.0%** | **5.0% (1/20)** |
-| Rank-8 LoRA (640 grads, 80 labels) | 84.0% (84.0%) | 20.0% | 36.0% | **32.25 (+33%)** | **92.04 (+27%)** | **1.9515 (80×)** | **40.0%** | N/A |
+| Base GPT-2 (Unedited) | 64.0 (0.0 T1) | 21.0 | 32.0 | 24.32 | 72.59 | 0.0000 | 100.0 | — |
+| **TTL Cross-Arch (Std Gate, 9 units)** | **84.0** (83.5) | **22.0** | **36.0** | **23.86** | **72.37** | **0.0258** | **95.0** | 10.0% (2/20) |
+| **TTL Cross-Arch (Hard Gate, 9 units)** | **83.5** (82.0) | **22.0** | **36.0** | **23.86** | **72.37** | **0.0244** | **95.0** | **5.0% (1/20)** |
+| Rank-8 LoRA (640 steps, 80 labels) | 84.0 (84.0) | 20.0 | 36.0 | 32.25 (+33%) | 92.04 (+27%) | 1.9515 | 40.0 | — |
 
-Adding just 10 generic unlabeled colon distractors (`Input: ...\nOutput:`, `def helper(x):`) cuts TTL's adversarial false-trigger rate in half (**10.0% → 5.0%**), maintaining **95.0% Top-1 agreement** with Base `GPT-2` while Rank-8 LoRA corrupts **60%** of predictions (`40.0%` agreement) and degrades Python code by **+33%**.
+*Table 3: Off-target capability preservation and adversarial colon-prompt specificity on GPT-2 with AG-News installed. Adv. KL measures mean next-token KL divergence from Base GPT-2 across 20 non-target colon-ended prompts; Agree reports Top-1 prediction agreement with Base GPT-2.*
 
-### 4.3 Continual Multi-Task Stacking & Hot-Revert Algebra vs. Sequential LoRA
+TTL preserves HellaSwag, factual recall, Python code perplexity ($23.86$ vs. $24.32$ base), and WikiText-2 ($72.37$ vs. $72.59$). Adding 10 generic unlabeled colon distractors (`Input: ...\nOutput:`, `def helper(x):`) during gate fitting halves the adversarial false-trigger rate from $10.0\%$ ($2/20$) to $5.0\%$ ($1/20$), yielding $0.0244$ nats mean KL drift and $95.0\%$ Top-1 agreement with Base GPT-2. By contrast, Rank-8 LoRA increases Python code perplexity by $+33\%$ ($32.25$), degrades WikiText-2 by $+27\%$ ($92.04$), and induces $1.9515$ nats of adversarial KL drift ($80\times$ higher), changing the Top-1 prediction on $60\%$ of unrelated colon-ended prompts.
 
-We test sequential continual learning on a single `GPT-2` checkpoint: install `SST-2` (**20.9 KB** patch, 5 quiet neurons), stack `AG-News` (**47.9 KB** patch, 9 disjoint quiet neurons) on top, and finally hot-revert only `SST-2` — compared against training the same Rank-8 LoRA adapter sequentially on `SST-2` then `AG-News`.
+### 4.4 Sequential Multi-Task Composition and Reversible Patch Removal
 
-![Continual Multi-Task Stacking vs Sequential LoRA](figures/fig3_continual_stacking_vs_lora.png)
-*Figure 3: Sequential continual learning (`SST-2` → `SST-2 + AG-News` → `Revert SST-2`). TTL exhibits **0.0% inter-task forgetting** and **174× less `WikiText-2` forgetting** than Sequential Rank-8 LoRA.*
+Skianis & Likas (2026) observe that independently synthesized single-task WSP edits rarely stack cleanly within one checkpoint. We test sequential composition on a single GPT-2 model by first installing an SST-2 patch ($20.9\,\text{KB}$, 5 quiet units), then stacking an AG-News patch ($47.9\,\text{KB}$, 9 disjoint quiet units with mutual-exclusion gating), and finally reverting only the SST-2 patch—comparing against sequential Rank-8 LoRA training on the same task order.
 
-| Stage (Single `GPT-2` Checkpoint) | `SST-2` (Top-1) | `AG-News` (Top-1) | `WikiText-2` PPL ($\Delta$) | Task-1 Forgetting |
+![Sequential Multi-Task Composition vs Sequential LoRA](figures/fig3_continual_stacking_vs_lora.png)
+*Figure 3: Sequential two-task composition (SST-2 $\to$ SST-2 + AG-News $\to$ Revert SST-2) on a single GPT-2 checkpoint compared with sequential Rank-8 LoRA.*
+
+| Stage (Single GPT-2 Checkpoint) | SST-2 K-Way (Top-1) ↑ | AG-News K-Way (Top-1) ↑ | WT2 PPL ($\Delta$) ↓ | Task-1 Shift |
 | :--- | :---: | :---: | :---: | :---: |
-| Base `GPT-2` | 59.0% (0.0%) | 64.0% (0.0%) | 72.59 (+0.00) | N/A |
-| TTL Stage 1 (`SST-2`, 20.9 KB, 5n) | 76.5% (76.5%) | 64.0% (0.0%) | 72.72 (+0.13) | N/A |
-| **TTL Stage 2 (`SST-2 + AG-News`, 14n = 0.017%)** | **76.5% (76.5%)** | **83.5% (82.5%)** | **72.81 (+0.22)** | **0.0% (Zero!)** |
-| TTL Stage 3 (`git revert SST-2` in 92.6 ms) | 59.0% (0.0%) | 83.5% (82.5%) | 72.68 (+0.09) | *(reverted)* |
-| Seq. LoRA Stage 1 (`SST-2`, 512 grads) | 74.5% (74.5%) | 65.0% (0.0%) | 91.23 (+18.63) | N/A |
-| Seq. LoRA Stage 2 (`+AG-News`, 1,152 grads) | **51.0% (51.0%)** | 82.0% (82.0%) | **110.85 (+38.26)** | **−23.5% (Collapsed)** |
+| Base GPT-2 | 59.0% (0.0%) | 64.0% (0.0%) | 72.59 (+0.00) | — |
+| TTL Stage 1 (SST-2, 20.9 KB, 5 units) | 76.5% (76.5%) | 64.0% (0.0%) | 72.72 (+0.13) | — |
+| **TTL Stage 2 (SST-2 + AG-News, 14 units = 0.017%)** | **76.5% (76.5%)** | **83.5% (82.5%)** | **72.81 (+0.22)** | **0.0 pp** |
+| TTL Stage 3 (Revert SST-2 in 92.6 ms) | 59.0% (0.0%) | 83.5% (82.5%) | 72.68 (+0.09) | *(reverted)* |
+| Sequential LoRA Stage 1 (SST-2, 512 steps) | 74.5% (74.5%) | 65.0% (0.0%) | 91.23 (+18.63) | — |
+| Sequential LoRA Stage 2 (+AG-News, 1,152 steps) | 51.0% (51.0%) | 82.0% (82.0%) | 110.85 (+38.26) | −23.5 pp |
 
-### 4.4 Modern Bias-Free SwiGLU Bidirectional Transfer (`Qwen2.5-0.5B` ↔ `SmolLM2-135M`)
+*Table 4: Sequential multi-task stacking and selective skill removal on a single GPT-2 checkpoint.*
 
-We evaluate our in-place bias-free $(K+1)$-neuron SwiGLU compiler bidirectionally between `Qwen/Qwen2.5-0.5B` ($494\text{M}$ params, 24L, $d=896$, vocab $151{,}936$) and `HuggingFaceTB/SmolLM2-135M` ($135\text{M}$ params, 30L, $d=576$, vocab $49{,}152$) on official `AG-News` and `WikiText-2`.
+Because the two TTL patches occupy disjoint quiet neurons with mutually exclusive gates, stacking AG-News causes **$0.0$ percentage points of inter-task forgetting** on SST-2 ($76.5\% \to 76.5\%$) and raises WikiText-2 perplexity by only $+0.22$. Reverting SST-2 takes $92.6\,\text{ms}$ and restores Base GPT-2 behavior on SST-2 while leaving AG-News intact ($83.5\%$). Under the same sequence, Rank-8 LoRA loses $23.5$ percentage points on SST-2 ($74.5\% \to 51.0\%$) and degrades WikiText-2 by $+38.26$ PPL ($174\times$ larger than TTL).
 
-![Modern Bias-Free SwiGLU Bidirectional Transfer](figures/fig4_modern_swiglu_bidirectional.png)
-*Figure 4: Bidirectional in-place bias-free SwiGLU + RMSNorm transfer using only **5 quiet neurons** ($0.0027\%$–$0.0064\%$ of weights, zero biases, zero gradients, zero labels on either recipient).*
+### 4.5 Bidirectional Transfer in Bias-Free SwiGLU Architectures
 
-| Direction & Method (Official `AG-News` + `WikiText-2`) | K-Way Acc | Full-Vocab Top-1 | `WikiText-2` PPL ($\Delta$) | Rec. Labels | % Weights |
+We next evaluate our in-place $(K+1)$-unit bias-free SwiGLU compiler bidirectionally between Qwen2.5-0.5B (494M parameters, 24 layers, $d=896$, vocab 151,936) and SmolLM2-135M (135M parameters, 30 layers, $d=576$, vocab 49,152) on official AG-News and WikiText-2.
+
+![Bidirectional Transfer in Bias-Free SwiGLU Architectures](figures/fig4_modern_swiglu_bidirectional.png)
+*Figure 4: Bidirectional in-place bias-free SwiGLU transfer between Qwen2.5-0.5B ($d=896$) and SmolLM2-135M ($d=576$) modifying only 5 quiet neurons ($0.0027\%$–$0.0064\%$ of parameters) with zero bias terms, zero gradients, and zero recipient labels.*
+
+| Direction & Method (Official AG-News & WikiText-2) | K-Way (%) ↑ | Full-Vocab Top-1 (%) ↑ | WT2 PPL ($\Delta$) ↓ | Rec. Labels | Edited (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`Qwen2.5-0.5B` ($d=896$) → `SmolLM2-135M` Base ($d=576$, 5n)** | | | | | |
-| Base `SmolLM2-135M` | 65.5% | 0.0% | 39.43 (+0.00) | 0 | 0.00000% |
-| Random Control (5 bias-free SwiGLU neurons) | 30.0% | 5.0% | 39.42 (−0.01) | 0 | 0.00642% |
-| **TTL Cross-Arch (`Qwen2.5 → SmolLM2`, 5n)** | **84.0%** | **31.5%** | **39.42 (−0.011)** | **0** | **0.00642%** |
-| Same-Model Oracle (`SmolLM2`, 5n) | 85.0% | 34.5% | 39.42 (−0.011) | 80 | 0.00642% |
-| **`SmolLM2-135M` ($d=576$) → `Qwen2.5-0.5B` Base (494M, $d=896$, 5n)** | | | | | |
-| Base `Qwen2.5-0.5B` (vocab 151,936) | 57.5% | 0.0% | 26.59 (+0.00) | 0 | 0.00000% |
-| Random Control (5 bias-free SwiGLU neurons) | 29.2% | 16.7% | 26.60 (+0.002) | 0 | 0.00272% |
-| **TTL Cross-Arch (`SmolLM2 → Qwen2.5`, 5n)** | **77.5%** | **64.2%** | **26.60 (+0.001)** | **0** | **0.00272%** |
-| Same-Model Oracle (`Qwen2.5`, 5n) | 81.7% | 60.8% | 26.60 (+0.001) | 80 | 0.00272% |
+| **Qwen2.5-0.5B ($d=896$) $\to$ SmolLM2-135M Base ($d=576$, 5 units)** | | | | | |
+| Base SmolLM2-135M | 65.5 | 0.0 | 39.43 (+0.00) | 0 | 0.00000 |
+| Random Control (5 bias-free SwiGLU units) | 30.0 | 5.0 | 39.42 (−0.01) | 0 | 0.00642 |
+| **TTL Cross-Arch (`Qwen2.5 → SmolLM2`, 5 units)** | **84.0** | **31.5** | **39.42 (−0.011)** | **0** | **0.00642** |
+| Same-Model Supervised Oracle (5 units) | 85.0 | 34.5 | 39.42 (−0.011) | 80 | 0.00642 |
+| **SmolLM2-135M ($d=576$) $\to$ Qwen2.5-0.5B Base ($d=896$, 5 units)** | | | | | |
+| Base Qwen2.5-0.5B (151,936 vocab) | 57.5 | 0.0 | 26.59 (+0.00) | 0 | 0.00000 |
+| Random Control (5 bias-free SwiGLU units) | 29.2 | 16.7 | 26.60 (+0.002) | 0 | 0.00272 |
+| **TTL Cross-Arch (`SmolLM2 → Qwen2.5`, 5 units)** | **77.5** | **64.2** | **26.60 (+0.001)** | **0** | **0.00272** |
+| Same-Model Supervised Oracle (5 units) | 81.7 | 60.8 | 26.60 (+0.001) | 80 | 0.00272 |
 
-Without a single bias weight or tensor-shape change, the implicit constant vector $u_{\text{task}}$ achieves empirical stability $\text{std} = 0.0024$ (`SmolLM2`) and $0.0014$ (`Qwen2.5`), enabling clean bias-free gating (`task +21.5` vs. `neutral p99.5 <= -11.2`), near-identical `WikiText-2` perplexity ($\Delta = -0.011$ and $+0.001$), and massive margins over matched Random Controls (**+54.0 pts** and **+48.3 pts**). Notably, `SmolLM2 → Qwen2.5` reaches **64.2% strict 151,936-vocab Top-1**, surpassing even `Qwen2.5`'s own oracle (60.8%).
+*Table 5: Bidirectional bias-free SwiGLU + RMSNorm transfer between Qwen2.5-0.5B and SmolLM2-135M using 5 in-place quiet neurons, zero bias parameters, zero gradients, and zero recipient labels.*
 
-### 4.5 Autonomous LLM Weight-Space Editor Verification
-Running [`agent.py`](../agent.py) (`--provider demo`) on `SmolLM2-135M-Instruct → GPT-2` (`AG-News`, stratified 80-item fast audit) verified a complete 10-turn autonomous engineering loop with zero human intervention: inspecting both models, probing 4 donor layers and selecting Layer 28 (`donor_cv = 88.8%`), locating 9 quiet neurons, patching `GPT-2` (**57.5% → 80.0%**, Top-1 **0.0% → 80.0%**, `WikiText-2` $\Delta = -0.180$), catching **10.0%** adversarial colon false triggers, **autonomously rolling back**, recompiling with `hardened_gate=True` to cut false triggers to **5.0%** with zero accuracy loss, and exporting a `47.93 KB` `.ttlpatch.npz`.
+Without bias parameters or tensor-shape modification, the implicit constant vector $\mathbf{u}_{\text{task}}$ maintains empirical standard deviation $0.0024$ on SmolLM2-135M and $0.0014$ on Qwen2.5-0.5B across unseen prompts, supporting clean separation between task and neutral gate scores (`+21.5` vs. neutral 99.5th percentile $\le -11.2$). Both transfer directions preserve WikiText-2 perplexity ($\Delta\text{PPL} = -0.011$ and $+0.001$) while outperforming matched random controls by $+54.0$ and $+48.3$ percentage points. In the smaller-to-larger direction (`SmolLM2 → Qwen2.5`), TTL reaches $64.2\%$ strict 151,936-vocabulary Top-1 accuracy, exceeding Qwen2.5-0.5B's own supervised oracle ($60.8\%$).
+
+### 4.6 End-to-End Autonomous Tool-Calling Verification
+
+Executing `agent.py --provider demo` (10 structured tool calls) on `SmolLM2-135M-Instruct → GPT-2` (stratified 80-item AG-News split) verified an end-to-end closed-loop compilation workflow: inspecting both architectures, probing four candidate donor layers to select Layer 28 ($88.8\%$ donor CV accuracy), locating 9 quiet units, lifting stratified AG-News accuracy from $57.5\%$ to $80.0\%$ (Top-1 $0.0\% \to 80.0\%$, $\Delta\text{PPL} = -0.180$), flagging $10.0\%$ adversarial colon triggers, rolling back automatically, recompiling with `hardened_gate=True` to reduce false triggers to $5.0\%$ without accuracy loss, and exporting a $47.93\,\text{KB}$ `.ttlpatch.npz` artifact.
 
 ---
 
-## 5. Failure Modes, Honest Boundaries, and Limitations
+## 5. Discussion and Limitations
 
-Rigorous evaluation requires stating clearly where a paradigm breaks down and how those boundaries relate to concurrent 2026 findings:
+**Failure Mode: Single-Layer Generative Loop Repair.** To test whether single-layer weight compilation generalizes beyond classification to open-ended instruction following, we extracted a 1D behavioral shift $\bm{\Delta}_A = \mathbb{E}[\mathbf{h}_{\text{Instruct}} - \mathbf{h}_{\text{Base}}]$ from SmolLM2-135M-Instruct minus SmolLM2-135M-Base and pushed it forward into a single quiet Layer-11 neuron of GPT-2 on 20 unseen factual Q&A prompts. The edit produced no exact-match improvement (greedy EM remained $5.0\% \to 5.0\%$; mean target log-probability $-5.350 \to -5.306$). Diagnostic inspection identified two causes: (i) on raw `"Question: ...\nAnswer:"` prompts lacking ChatML delimiters, SmolLM2-Instruct underperformed SmolLM2-Base ($30\%$ vs. $70\%$), corrupting the donor difference vector, and (ii) base GPT-2 exhibited mid-layer generative copying loops (*"The capital of France is the capital of France."*). This negative result aligns closely with both Yao (2026) (*frozen representation span*) and Ding et al. (2026) (*Format-Content Split*): single-layer final-MLP compilation transfers linear readout and routing structure effectively when semantic features already exist in the recipient's latent span, whereas curing multi-layer generative pathologies or inducing new multi-step reasoning algorithms requires multi-layer attention/MLP edits or gradient optimization.
 
-1. **Negative Result — Single-Layer Generative Behavioral Pushforward (`Smoke Test C, Part C3`):** Attempting to transfer zero-label instruction-following behavior by extracting $\Delta_A = \mathbb{E}[h_{\text{Instruct}} - h_{\text{Base}}]$ from `SmolLM2-135M-Instruct` minus `SmolLM2-135M-Base` and pushing it forward into a single quiet Layer-11 neuron of `GPT-2` failed to improve 20 unseen factual Q&A prompts (greedy EM remained **5.0% → 5.0%**, answer log-prob $-5.350 \to -5.306$). Inspection revealed two mechanistic causes: (i) on unformatted `"Question: ...\nAnswer:"` prompts lacking ChatML tags, `SmolLM2-Instruct` scored lower than `SmolLM2-Base` (30% vs. 70%), and (ii) base `GPT-2` exhibited mid-layer copying loops (*"The capital of France is the capital of France."*). This boundary directly corroborates both **Yao (2026)** (*frozen representation span*) and **Ding et al. (2026)** (*Format-Content Split* vs. RL/GRPO): single-layer final-MLP compilation excels at **semantic readout, classification, and routing transfers** where features already lie in the recipient's latent span, whereas curing mid-layer generative loops or synthesizing multi-step reasoning algorithms requires **multi-layer, attention-circuit, or gradient-assisted edits**.
-2. **Template Sensitivity on Strict Top-1:** Because the context gate keys off prompt-template geometry to guarantee zero forgetting on normal prose (a trade-off also noted in Skianis & Likas, 2026), unseen paraphrased templates maintain high K-way separability (e.g., 88.3% on `"Customer feedback: ...\nVerdict:"` in Smoke Test A vs. 75.0% for AdamW) while exhibiting reduced strict 50k-vocab Top-1 firing (16.7% vs. 65.0%). Multi-template unlabeled gate calibration is a direct remedy.
-3. **Dual-Use Auditability & Security:** As **Zeng et al. (2026)** highlighted for dormant-neuron backdoors, sparse quiet-neuron weight edits carry dual-use security implications. Treating compiled weight patches as inspectable, signed software artifacts — exactly as enabled by TTL's explicit `.ttlpatch.npz` manifest (`layer`, `unit_indices`, metadata) and code-enforced regression gates (cf. Zhu et al., 2026) — provides natural transparency and auditability.
-4. **Model Scale & Live Frontier Editor Benchmarks:** Our experiments validate 4 model families up to `494M` parameters on CPU and verify the autonomous agent protocol via a deterministic reasoning policy (`--provider demo`) to keep full reproduction cost at \$0. Scaling to `1B–8B` models (`Qwen2.5-3B`, `Llama-3.2`, `Gemma-3`) on GPU, extending beyond classification to multi-layer generative/routing tasks, and benchmarking live frontier LLM editors (`Gemini`, `GPT`, `Claude`) are immediate next steps.
+**Prompt Template Sensitivity.** Because context gating separates task-formatted prompts from neutral prose to preserve general language modeling, edits exhibit sensitivity to unseen prompt rewordings—a trade-off likewise reported by Skianis & Likas (2026). On a paraphrased sentiment template (`"Customer feedback: ...\nVerdict:"` in preliminary GELU testing), binary separability remained high ($88.3\%$ vs. $75.0\%$ for AdamW), while strict 50k-vocabulary Top-1 firing declined from $65.0\%$ to $16.7\%$. Calibrating the unlabeled context gate over a small set of paraphrased templates is a direct mitigation.
+
+**Dual-Use Security and Auditability.** As Zeng et al. (2026) emphasize in the context of dormant-neuron backdoors, sparse quiet-neuron modifications carry dual-use supply-chain risks. Representing TTL edits as explicit, standalone `.ttlpatch.npz` manifests (recording exact layer, unit indices, and weight deltas) paired with automated multi-capability regression audits (cf. Zhu et al., 2026) ensures that benign weight patches remain inspectable, auditable, and trivially diffable against declared base checkpoints.
+
+**Scale and Experimental Scope.** Our empirical evaluation spans four architectural families up to 494M parameters executed on CPU, uses a single deterministic seed across classification benchmarks, and validates the agentic harness via a deterministic policy (`--provider demo`) to maintain zero reproduction cost. Evaluating TTL on $1\text{B}$–$8\text{B}$ checkpoints (e.g., Qwen2.5-3B, Llama-3.2, Gemma-3) on GPUs, extending beyond single-token classification to multi-token routing and safety refusal, and benchmarking live frontier LLM editors remain important directions for future work.
 
 ---
 
 ## 6. Conclusion
 
-Transferless Transfer Learning bridges intra-model Weight-Space Programming and cross-architecture representation translation, demonstrating that neural network weights need neither gradient descent, runtime hooks, nor architectural homogeneity to transfer genuine semantic capabilities cleanly. By combining unsupervised cross-architecture linear pullback with in-place quiet-neuron Differential GELU and Bias-Free SwiGLU circuits, we transplant multi-class capabilities across four incompatible LLM families (`GPT-2`, `Pythia-160M`, `SmolLM2-135M`, `Qwen2.5-0.5B`) with **0 gradients**, **0 recipient labels**, **+30.5 to +62.5 pt margins over matched random controls**, **0.0% continual inter-task forgetting**, **80× lower adversarial drift than Rank-8 LoRA**, and **kilobyte-scale reversible patches**. We view TTL as a concrete step toward modular, inspectable, version-controlled weight-space software engineering.
+Transferless Transfer Learning unifies unsupervised cross-architecture representation alignment with permanent, in-place quiet-neuron weight compilation. Across four incompatible LLM families—including bias-free SwiGLU and RMSNorm architectures—TTL transplants multi-class capabilities with zero gradients, zero runtime hooks, zero recipient task labels, strong specificity over matched random controls ($+30.5$ to $+62.5$ points), $47\times$–$174\times$ lower perplexity degradation than LoRA, and $0.0\%$ inter-task forgetting under sequential two-task stacking with millisecond rollback. Together with our characterization of its single-layer generative boundary, these results point toward a practical engineering workflow for modular, auditable, and reversible weight-space adaptation across heterogeneous language models.
 
 ---
 
 ## References
 
-- Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W., & Nanda, N. (2024). *Refusal in Language Models Is Mediated by a Single Direction.* `arXiv:2406.11717`.
-- Armstrong, M., Ayoobi, N., & Mukherjee, A. (2026). *Thinking in Different Spaces: Domain-Specific Latent Geometry Survives Cross-Architecture Translation.* Proceedings of EMNLP 2026, pp. 8004–8017 (`arXiv:2603.20406`).
-- Bosco, P. C., & Srinivasan, G. (Sep 2026). *Locating and Steering Refusal Beyond Attention.* `arXiv:2609.04721`.
-- Ding, K., Huang, Z., Chen, H., Zhang, Y., Qin, L., & Wang, H. (Dec 2026). *Can Weight-Space Programming Replace GRPO for LLM Post-Training?* `arXiv:2612.25872`.
-- Elhage, N., Nanda, N., Olsson, C., Henighan, T., Joseph, N., Mann, B., et al. (2021). *A Mathematical Framework for Transformer Circuits.* Transformer Circuits Thread.
-- Geva, M., Schuster, R., Berant, J., & Levy, O. (2021). *Transformer Feed-Forward Layers Are Key-Value Memories.* EMNLP 2021.
-- Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). *LoRA: Low-Rank Adaptation of Large Language Models.* ICLR 2022.
-- Huang, Z., Yang, X., Guo, Y., Xu, K., Zeng, J., Tong, Y., Fang, D., Yin, W., Cao, X., & Long, X.-X. (Dec 2026). *ASPIRE: A Weight-Space Programming System via Generalized Schur-Complement Absorption.* `arXiv:2612.29914`.
-- Huh, M., Cheung, B., Wang, T., & Isola, P. (2024). *The Platonic Representation Hypothesis.* ICML 2024.
-- Ilharco, G., Ribeiro, M. T., Wortsman, M., Gururangan, S., Schmidt, L., Hajishirzi, H., & Farhadi, A. (2023). *Editing Models with Task Arithmetic.* ICLR 2023.
-- Li, B., Cui, T., Zhang, B., Li, M., Zhang, C., Zhang, Y., Heng, P. A., Ouyang, W., Li, P., Zhang, L., Yin, Z., Wu, Y., & Yang, L. (Nov 2026). *WeightCode: Installing New Capabilities into Neural Networks via Weight-Space Programming.* `arXiv:2611.25476`.
-- Meng, K., Bau, D., Andonian, A., & Belinkov, Y. (2022). *Locating and Editing Factual Associations in GPT.* NeurIPS 2022.
-- Merzin, M., Elisha, Y., Barkan, O., Toib, Y., & Koenigstein, N. (2026). *In-Context Compilation: Encoding Context-Induced Behavioral Shift into Model Weights.* Findings of EMNLP 2026.
-- Poppi, T., Cappelletti, S., Sarto, S., Schiffers, F., Kessler, G., Cornia, M., Baraldi, L., & Cucchiara, R. (Jun 2026). *Do Models Share Safety Representations? Cross-Model Steering for Safe Visual Generation.* `arXiv:2606.05290`.
-- Sah, T. (Nov 2026). *A CPU Inside an LLM: Zero-Gradient Compilation of Exact Circuits into Pretrained Weights.* `arXiv:2611.26450`.
-- Skianis, K., & Likas, A. (Nov 2026). *Weight-Space Programming Writes In-Context Learning and Matches Fine-Tuning in Language Models.* `arXiv:2611.26841`.
-- Syed, A. R. (Jun 2026). *Actionable Activation Directions for Detecting and Mitigating Emergent Misalignment Across Language Model Families.* `arXiv:2606.20225`.
-- Takehi, R., Teoh, J., Zhang, A., & Khattab, O. (Nov 2026). *Sparks of Weight-Space Programming: LLMs can natively read & write neural network weights.* MIT CSAIL Blog.
-- Yadav, P., Tam, D., Choshen, L., Raffel, C., & Bansal, M. (2023). *TIES-Merging: Resolving Interference When Merging Models.* NeurIPS 2023.
-- Yao, L. (Nov 2026). *Do We Really Need an LLM for Weight-Space Programming? A Unified Forward-Only Optimization Framework and Its Capability Boundaries.* `arXiv:2611.34612`.
-- Zeng, Y., Severi, G., Bullwinkel, B., Horvitz, E., & Papailiopoulos, D. (Nov 2026). *Lazare, veni foras: Reprogramming Dormant Neurons to Backdoor AI Agents.* `arXiv:2611.15118`.
-- Zhu, E., Li, Y., Wang, X., Lin, Z., Li, Y., Chen, K., & Yan, J. (Dec 2026). *ModelRx: A Structured and Auditable Weight-Space Programming Framework for LLM Repair.* `arXiv:2612.32829`.
+- Arditi, A., Obeso, O., Syed, A., Paleka, D., Panickssery, N., Gurnee, W., & Nanda, N. (2024). Refusal in language models is mediated by a single direction. *arXiv:2406.11717*.
+- Armstrong, M., Ayoobi, N., & Mukherjee, A. (2026). Thinking in different spaces: Domain-specific latent geometry survives cross-architecture translation. *Proceedings of EMNLP*, pp. 8004–8017.
+- Bosco, P. C., & Srinivasan, G. (2026). Locating and steering refusal beyond attention. *arXiv:2609.04721*.
+- Ding, K., Huang, Z., Chen, H., Zhang, Y., Qin, L., & Wang, H. (2026). Can weight-space programming replace GRPO for LLM post-training? *arXiv:2612.25872*.
+- Elhage, N., Nanda, N., Olsson, C., Henighan, T., Joseph, N., Mann, B., et al. (2021). A mathematical framework for transformer circuits. *Transformer Circuits Thread*.
+- Geva, M., Schuster, R., Berant, J., & Levy, O. (2021). Transformer feed-forward layers are key-value memories. *Proceedings of EMNLP*.
+- Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L., & Chen, W. (2022). LoRA: Low-rank adaptation of large language models. *ICLR*.
+- Huang, Z., Yang, X., Guo, Y., Xu, K., Zeng, J., Tong, Y., Fang, D., Yin, W., Cao, X., & Long, X.-X. (2026). ASPIRE: A weight-space programming system via generalized Schur-complement absorption. *arXiv:2612.29914*.
+- Huh, M., Cheung, B., Wang, T., & Isola, P. (2024). The Platonic representation hypothesis. *ICML*.
+- Ilharco, G., Ribeiro, M. T., Wortsman, M., Gururangan, S., Schmidt, L., Hajishirzi, H., & Farhadi, A. (2023). Editing models with task arithmetic. *ICLR*.
+- Lenc, K., & Vedaldi, A. (2015). Understanding image representations by measuring their equivariance and equivalence. *CVPR*.
+- Li, B., Cui, T., Zhang, B., Li, M., Zhang, C., Zhang, Y., Heng, P. A., Ouyang, W., Li, P., Zhang, L., Yin, Z., Wu, Y., & Yang, L. (2026). WeightCode: Installing new capabilities into neural networks via weight-space programming. *arXiv:2611.25476*.
+- Meng, K., Bau, D., Andonian, A., & Belinkov, Y. (2022). Locating and editing factual associations in GPT. *NeurIPS*.
+- Merzin, M., Elisha, Y., Barkan, O., Toib, Y., & Koenigstein, N. (2026). In-Context Compilation: Encoding context-induced behavioral shift into model weights. *Findings of EMNLP*.
+- Moschella, L., Maiorca, V., Fumero, M., Norelli, A., Locatello, F., & Rodolà, E. (2022). Relative representations enable zero-shot latent space communication. *ICLR 2023* (*arXiv:2209.15430*).
+- Poppi, T., Cappelletti, S., Sarto, S., Schiffers, F., Kessler, G., Cornia, M., Baraldi, L., & Cucchiara, R. (2026). Do models share safety representations? Cross-model steering for safe visual generation. *arXiv:2606.05290*.
+- Sah, T. (2026). A CPU inside an LLM: Zero-gradient compilation of exact circuits into pretrained weights. *arXiv:2611.26450*.
+- Skianis, K., & Likas, A. (2026). Weight-space programming writes in-context learning and matches fine-tuning in language models. *arXiv:2611.26841*.
+- Syed, A. R. (2026). Actionable activation directions for detecting and mitigating emergent misalignment across language model families. *arXiv:2606.20225*.
+- Takehi, R., Teoh, J., Zhang, A., & Khattab, O. (2026). Sparks of weight-space programming: LLMs can natively read & write neural network weights. *MIT CSAIL Blog*.
+- Yadav, P., Tam, D., Choshen, L., Raffel, C., & Bansal, M. (2023). TIES-Merging: Resolving interference when merging models. *NeurIPS*.
+- Yao, L. (2026). Do we really need an LLM for weight-space programming? A unified forward-only optimization framework and its capability boundaries. *arXiv:2611.34612*.
+- Zeng, Y., Severi, G., Bullwinkel, B., Horvitz, E., & Papailiopoulos, D. (2026). Lazare, veni foras: Reprogramming dormant neurons to backdoor AI agents. *arXiv:2611.15118*.
+- Zhu, E., Li, Y., Wang, X., Lin, Z., Li, Y., Chen, K., & Yan, J. (2026). ModelRx: A structured and auditable weight-space programming framework for LLM repair. *arXiv:2612.32829*.
