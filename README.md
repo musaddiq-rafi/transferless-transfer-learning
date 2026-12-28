@@ -78,6 +78,16 @@ Donor: `SmolLM2-135M-Instruct` ($d=576$) → Recipients: `GPT-2` ($d=768$) and `
 | **AG-News** · **`Pythia-160M` TTL Cross-Arch (`SmolLM2 → Pythia`)** | **84.5%** | **84.5%** | **69.60 *(+0.04)*** | **0** | **0** | **0.00852%** |
 | **AG-News** · `Pythia-160M` Same-Model Oracle (0-Grad) | 82.5% | 82.5% | 69.60 *(+0.04)* | 80 | 0 | 0.00852% |
 
+### 6-Capability Preservation & Adversarial Forgetting Check (`GPT-2`, AG-News Installed)
+Does editing `GPT-2` weights hurt **unrelated skills** — Commonsense (`HellaSwag` 100), Factual Knowledge (25), Python Code (20 snippets with colons), WikiText-2, or **Adversarial Colon-Ended Prompts** (`\nAnswer:`, `\nFrench:`, `\nSummary:`, `def ...:`)?
+
+| Model | Target `AG-News` | `HellaSwag` (100) | Facts (25) | Python Code PPL | WikiText-2 PPL | Adv-Colon KL | Adv-Colon Agree |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Base `GPT-2` (Untouched) | 64.0% *(Top-1: 0%)* | 21.0% | 32.0% | 24.32 | 72.59 | 0.0000 | 100.0% |
+| **TTL Cross-Arch (Std Gate, 0-Grad)** | **84.0%** *(83.5%)* | **22.0%** | **36.0%** | **23.86** | **72.37** | **0.0258** | **95.0%** |
+| **TTL Cross-Arch (Hard Gate, 0-Grad)** | **83.5%** *(82.0%)* | **22.0%** | **36.0%** | **23.86** | **72.37** | **0.0244** | **95.0%** *(5% false trig)* |
+| Rank-8 LoRA (640 grads, 80 labels) | 84.0% *(84.0%)* | 20.0% | 36.0% | **32.25 *(+33% worse)*** | **92.04 *(+27% worse)*** | **1.9515 *(80× worse)*** | **40.0%** |
+
 ---
 
 ## Quickstart
@@ -91,6 +101,7 @@ python smoke_test_b.py                     # Cross-architecture transplant: Smol
 python smoke_test_c.py                     # 4-class 3-family transplant + LoRA + Instruct-Base diff
 python benchmark_public.py --task sst2     # Official GLUE/SST-2 + WikiText-2 benchmark
 python benchmark_public.py --task ag_news  # Official AG-News + WikiText-2 benchmark
+python check_capabilities.py --mode ttl    # 6-capability preservation & adversarial forgetting suite
 ```
 
 ## Roadmap

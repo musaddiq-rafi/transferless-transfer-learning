@@ -1,0 +1,75 @@
+{
+  "experiment": "6-Capability Preservation & Adversarial Forgetting Check (Base vs TTL vs Rank-8 LoRA on GPT-2)",
+  "timestamp_utc": "2026-12-28T07:18:12Z",
+  "results": {
+    "base_gpt2": {
+      "ag_news": {
+        "acc_kway": 64.0,
+        "acc_top1": 0.0
+      },
+      "hellaswag_100": 21.0,
+      "factual_25": {
+        "top1_acc": 32.0,
+        "mean_logp": -2.98
+      },
+      "python_code_ppl": 24.32,
+      "wikitext2_ppl": 72.59
+    },
+    "ttl_cross_arch_std_gate": {
+      "ag_news": {
+        "acc_kway": 84.0,
+        "acc_top1": 83.5
+      },
+      "hellaswag_100": 22.0,
+      "factual_25": {
+        "top1_acc": 36.0,
+        "mean_logp": -2.93
+      },
+      "python_code_ppl": 23.86,
+      "wikitext2_ppl": 72.37,
+      "adversarial_colon": {
+        "mean_kl": 0.02575,
+        "top1_agree_pct": 95.0,
+        "false_trigger_pct": 10.0
+      }
+    },
+    "ttl_cross_arch_hardened_gate": {
+      "ag_news": {
+        "acc_kway": 83.5,
+        "acc_top1": 82.0
+      },
+      "hellaswag_100": 22.0,
+      "factual_25": {
+        "top1_acc": 36.0,
+        "mean_logp": -2.93
+      },
+      "python_code_ppl": 23.86,
+      "wikitext2_ppl": 72.37,
+      "adversarial_colon": {
+        "mean_kl": 0.02443,
+        "top1_agree_pct": 95.0,
+        "false_trigger_pct": 5.0
+      }
+    },
+    "lora_r8": {
+      "ag_news": {
+        "acc_kway": 84.0,
+        "acc_top1": 84.0
+      },
+      "hellaswag_100": 20.0,
+      "factual_25": {
+        "top1_acc": 36.0,
+        "mean_logp": -2.898
+      },
+      "python_code_ppl": 32.2463,
+      "wikitext2_ppl": 92.041,
+      "adversarial_colon": {
+        "mean_kl": 1.95154,
+        "max_kl": 14.19933,
+        "top1_agree_pct": 40.0
+      },
+      "trainable_params": 122880,
+      "backward_passes": 640
+    }
+  }
+}
