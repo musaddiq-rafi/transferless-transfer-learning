@@ -2,12 +2,12 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{mathpazo}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{multirow}
 \usepackage{hyperref}
-\usepackage[margin=1in]{geometry}
+\usepackage[margin=0.9in]{geometry}
 \usepackage{xcolor}
 \usepackage{microtype}
 
@@ -90,7 +90,7 @@ Accounting for RMSNorm denominator growth when injecting an orthogonal update of
 \end{equation}
 
 \section{Experiments}
-We evaluate across official HuggingFace splits (\texttt{nyu-mll/glue} SST-2, \texttt{fancyzhx/ag\_news}, \texttt{Salesforce/wikitext} \texttt{wikitext-2-raw-v1}, \texttt{Rowan/hellaswag}; seed 42) and compare against well-tuned Rank-8 LoRA ($\alpha=16$, Layers 10--11 MLPs, AdamW $\mathrm{lr}=3\times 10^{-4}$, cosine decay).
+We evaluate across official HuggingFace splits (\texttt{nyu-mll/glue} SST-2, \texttt{fancyzhx/ag\_news}, \texttt{Salesforce/\allowbreak wikitext} \texttt{wikitext-2-raw-v1}, \texttt{Rowan/hellaswag}; seed 42) and compare against well-tuned Rank-8 LoRA ($\alpha=16$, Layers 10--11 MLPs, AdamW $\mathrm{lr}=3\times 10^{-4}$, cosine decay).
 
 \subsection{Official Public Benchmarks Across 3 LLM Families}
 Figure~\ref{fig:public} and Table~\ref{tab:public} summarize zero-label transfers from \texttt{SmolLM2-135M-Instruct} (Llama, 30L, $d=576$) into \texttt{GPT-2} (12L, $d=768$) and \texttt{Pythia-160M} (GPT-NeoX, 12L, $d=768$). On \texttt{SST-2}, TTL surpasses Rank-8 LoRA ($76.5\%$ vs.\ $74.5\%$) with $16\times$ fewer parameters and $47\times$ less \texttt{WikiText-2} forgetting ($+0.40$ vs.\ $+18.63$). On \texttt{AG-News}, zero-label TTL matches LoRA on \texttt{GPT-2} ($84.0\%$) and hits $84.5\%$ on \texttt{Pythia-160M} with zero \texttt{WikiText-2} forgetting, surpassing \emph{both} recipients' own supervised same-model oracles ($80.5\%$ and $82.5\%$).
@@ -177,7 +177,7 @@ Figure~\ref{fig:swiglu} and Table~\ref{tab:swiglu} validate our bias-free $(K+1)
     \label{fig:swiglu}
 \end{figure}
 
-\begin{table}[t]
+\begin{table}[h!]
 \centering
 \small
 \caption{Modern bias-free SwiGLU bidirectional transfer on official \texttt{AG-News} and \texttt{WikiText-2} ($5$ quiet neurons, $0$ biases, $0$ gradients, $0$ recipient labels).}
@@ -200,7 +200,7 @@ Figure~\ref{fig:swiglu} and Table~\ref{tab:swiglu} validate our bias-free $(K+1)
 \end{table}
 
 \subsection{Autonomous LLM Weight-Space Editor Verification}
-End-to-end execution of \texttt{agent.py} (\texttt{--provider demo}, 10 tool turns) on \texttt{SmolLM2-135M} $\to$ \texttt{GPT-2} autonomously selected Donor Layer 28 ($88.8\%$ donor CV), lifted stratified \texttt{AG-News} accuracy from $57.5\% \to 80.0\%$ (Top-1 $0.0\% \to 80.0\%$, $\Delta\text{PPL}=-0.180$), detected $10.0\%$ adversarial colon false triggers, rolled back, recompiled with \texttt{hardened\_gate=True} (halving false triggers to $5.0\%$), and exported a portable $47.93\,\text{KB}$ \texttt{.ttlpatch.npz}.
+End-to-end execution of \texttt{agent.py} (\texttt{-{}-provider demo}, 10 tool turns) on \texttt{SmolLM2-135M} $\to$ \texttt{GPT-2} autonomously selected Donor Layer 28 ($88.8\%$ donor CV), lifted stratified \texttt{AG-News} accuracy from $57.5\% \to 80.0\%$ (Top-1 $0.0\% \to 80.0\%$, $\Delta\text{PPL}=-0.180$), detected $10.0\%$ adversarial colon false triggers, rolled back, recompiled with \texttt{hardened\_gate=True} (halving false triggers to $5.0\%$), and exported a portable $47.93\,\text{KB}$ \texttt{.ttlpatch.npz}.
 
 \section{Limitations and Honest Boundaries}
 \paragraph{Single-Layer Limit on Generative Loops.} Pushing a 1D \texttt{SmolLM2-Instruct $-$ Base} shift into a single Layer-11 neuron of \texttt{GPT-2} failed to improve 20 unseen factual Q\&A prompts (EM stayed $5.0\% \to 5.0\%$), as base \texttt{GPT-2} exhibits mid-layer copying loops requiring multi-layer or attention-circuit edits rather than single-layer readout compilation.
