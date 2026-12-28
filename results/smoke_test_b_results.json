@@ -1,0 +1,235 @@
+{
+  "experiment": "Smoke Test B \u2014 Cross-Architecture Brain Transplant (SmolLM2-135M -> GPT-2)",
+  "timestamp_utc": "2026-12-28T05:35:46Z",
+  "donor_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "donor_hidden_size": 576,
+  "donor_num_layers": 30,
+  "recipient_model": "openai-community/gpt2",
+  "recipient_hidden_size": 768,
+  "recipient_num_layers": 12,
+  "selected_donor_layer": 27,
+  "recipient_layer": 11,
+  "quiet_units_edited": [
+    3029,
+    1623,
+    2610,
+    127,
+    2795,
+    2652
+  ],
+  "unsupervised_alignment_by_donor_layer": {
+    "16": {
+      "cv_cos": 0.5283,
+      "cv_r2": 0.2566,
+      "reg": 150.0
+    },
+    "20": {
+      "cv_cos": 0.5877,
+      "cv_r2": 0.3322,
+      "reg": 150.0
+    },
+    "24": {
+      "cv_cos": 0.6873,
+      "cv_r2": 0.472,
+      "reg": 150.0
+    },
+    "27": {
+      "cv_cos": 0.7181,
+      "cv_r2": 0.5115,
+      "reg": 150.0
+    },
+    "29": {
+      "cv_cos": 0.692,
+      "cv_r2": 0.4736,
+      "reg": 150.0
+    }
+  },
+  "combined_unlabeled_cv_cosine": 0.8115,
+  "combined_unlabeled_cv_r2": 0.6766,
+  "transplanted_vs_oracle_cosine": {
+    "sentiment_generic_only": 0.4191,
+    "topic_generic_only": 0.3469,
+    "sentiment_generic_plus_unlabeled": 0.8469,
+    "topic_generic_plus_unlabeled": 0.7885
+  },
+  "results": {
+    "donor_smollm2": {
+      "sentiment": {
+        "binary_acc": 95.0,
+        "top1_acc": 0.0,
+        "pos_acc": 100.0,
+        "neg_acc": 90.0,
+        "mean_margin": 1.7695013483365376
+      },
+      "topic": {
+        "binary_acc": 100.0,
+        "top1_acc": 0.0,
+        "pos_acc": 100.0,
+        "neg_acc": 100.0,
+        "mean_margin": 3.9852266192436216
+      }
+    },
+    "base_gpt2": {
+      "sentiment": {
+        "binary_acc": 56.666666666666664,
+        "top1_acc": 0.0,
+        "pos_acc": 100.0,
+        "neg_acc": 13.333333333333334,
+        "mean_margin": 0.3706895192464193
+      },
+      "topic": {
+        "binary_acc": 100.0,
+        "top1_acc": 0.0,
+        "pos_acc": 100.0,
+        "neg_acc": 100.0,
+        "mean_margin": 3.673900604248047
+      },
+      "neutral_ppl": 31.7904
+    },
+    "control_random_direction": {
+      "sentiment": {
+        "binary_acc": 75.0,
+        "top1_acc": 35.0,
+        "pos_acc": 86.66666666666667,
+        "neg_acc": 63.333333333333336,
+        "mean_margin": 3.0505040486653647
+      },
+      "topic": {
+        "binary_acc": 65.0,
+        "top1_acc": 47.5,
+        "pos_acc": 60.0,
+        "neg_acc": 70.0,
+        "mean_margin": 3.8870880603790283
+      },
+      "neutral_ppl": 31.8097,
+      "ppl_delta": 0.0193,
+      "weights_touched": 9222,
+      "pct_weights": 0.00741,
+      "diag_sent": {
+        "max_neg_z": -6.162962517921953,
+        "mean_c_task": 23.841857910156246,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.74,
+        "diff_gain": 2.688
+      },
+      "diag_topic": {
+        "max_neg_z": -6.230233327052801,
+        "mean_c_task": 23.84185791015625,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.203,
+        "diff_gain": 4.802
+      }
+    },
+    "ttl_cross_arch_generic_only": {
+      "sentiment": {
+        "binary_acc": 85.0,
+        "top1_acc": 40.0,
+        "pos_acc": 90.0,
+        "neg_acc": 80.0,
+        "mean_margin": 3.858582305908203
+      },
+      "topic": {
+        "binary_acc": 100.0,
+        "top1_acc": 80.0,
+        "pos_acc": 100.0,
+        "neg_acc": 100.0,
+        "mean_margin": 21.764280605316163
+      },
+      "neutral_ppl": 31.7898,
+      "ppl_delta": -0.0006,
+      "weights_touched": 9222,
+      "pct_weights": 0.00741,
+      "diag_sent": {
+        "max_neg_z": -6.839409840282162,
+        "mean_c_task": 23.841857910156246,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.74,
+        "diff_gain": 2.688
+      },
+      "diag_topic": {
+        "max_neg_z": -6.657043205143639,
+        "mean_c_task": 23.84185791015625,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.203,
+        "diff_gain": 4.802
+      }
+    },
+    "ttl_cross_arch_generic_plus_unlabeled": {
+      "sentiment": {
+        "binary_acc": 95.0,
+        "top1_acc": 48.333333333333336,
+        "pos_acc": 93.33333333333333,
+        "neg_acc": 96.66666666666667,
+        "mean_margin": 3.7495919545491536
+      },
+      "topic": {
+        "binary_acc": 100.0,
+        "top1_acc": 77.5,
+        "pos_acc": 100.0,
+        "neg_acc": 100.0,
+        "mean_margin": 21.871007680892944
+      },
+      "neutral_ppl": 31.7893,
+      "ppl_delta": -0.0011,
+      "weights_touched": 9222,
+      "pct_weights": 0.00741,
+      "diag_sent": {
+        "max_neg_z": -5.7502448146499585,
+        "mean_c_task": 19.073486328125,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.74,
+        "diff_gain": 2.688
+      },
+      "diag_topic": {
+        "max_neg_z": -6.7121193963037165,
+        "mean_c_task": 23.84185791015625,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.203,
+        "diff_gain": 4.802
+      }
+    },
+    "ttl_same_model_oracle": {
+      "sentiment": {
+        "binary_acc": 93.33333333333333,
+        "top1_acc": 45.0,
+        "pos_acc": 93.33333333333333,
+        "neg_acc": 93.33333333333333,
+        "mean_margin": 3.54636599222819
+      },
+      "topic": {
+        "binary_acc": 100.0,
+        "top1_acc": 77.5,
+        "pos_acc": 100.0,
+        "neg_acc": 100.0,
+        "mean_margin": 21.363662910461425
+      },
+      "neutral_ppl": 31.7893,
+      "ppl_delta": -0.0011,
+      "weights_touched": 9222,
+      "pct_weights": 0.00741,
+      "diag_sent": {
+        "max_neg_z": -5.979481115796393,
+        "mean_c_task": 19.073486328125,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.74,
+        "diff_gain": 2.688
+      },
+      "diag_topic": {
+        "max_neg_z": -6.678142244815172,
+        "mean_c_task": 23.84185791015625,
+        "mode_norm": 40.0,
+        "diff_norm": 35.0,
+        "mode_gain": 3.203,
+        "diff_gain": 4.802
+      }
+    }
+  },
+  "wall_time_s": 122.3
+}

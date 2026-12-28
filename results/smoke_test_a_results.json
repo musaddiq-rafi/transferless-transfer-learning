@@ -1,0 +1,58 @@
+{
+  "experiment": "Smoke Test A — Zero-Gradient Task Adaptation on GPT-2",
+  "timestamp_utc": "2026-12-28T05:12:20Z",
+  "model": "openai-community/gpt2",
+  "total_params": 124439808,
+  "calibration_examples": 32,
+  "test_examples": 60,
+  "neutral_ppl_texts": 8,
+  "results": {
+    "base_gpt2": {
+      "std_binary_acc": 56.7,
+      "std_pos_acc": 100.0,
+      "std_neg_acc": 13.3,
+      "std_top1_acc_50k": 0.0,
+      "para_binary_acc": 81.7,
+      "para_top1_acc_50k": 0.0,
+      "neutral_ppl": 31.790,
+      "ppl_delta": 0.0,
+      "backward_passes": 0,
+      "weights_edited": 0,
+      "pct_weights_edited": 0.0
+    },
+    "ttl_zero_grad_3_neurons": {
+      "layer": 11,
+      "units": [3029, 1623, 2610],
+      "std_binary_acc": 93.3,
+      "std_pos_acc": 93.3,
+      "std_neg_acc": 93.3,
+      "std_top1_acc_50k": 65.0,
+      "para_binary_acc": 88.3,
+      "para_top1_acc_50k": 16.7,
+      "neutral_ppl": 31.781,
+      "ppl_delta": -0.0095,
+      "backward_passes": 0,
+      "edit_forward_passes": 272,
+      "weights_edited": 4611,
+      "pct_weights_edited": 0.00371,
+      "edit_time_s": 28.2
+    },
+    "adamw_finetune_layer11_mlp": {
+      "layer": 11,
+      "epochs": 8,
+      "lr": 0.0005,
+      "std_binary_acc": 81.7,
+      "std_pos_acc": 63.3,
+      "std_neg_acc": 100.0,
+      "std_top1_acc_50k": 81.7,
+      "para_binary_acc": 75.0,
+      "para_top1_acc_50k": 75.0,
+      "neutral_ppl": 43.366,
+      "ppl_delta": 11.5756,
+      "backward_passes": 256,
+      "weights_edited": 4722432,
+      "pct_weights_edited": 3.795,
+      "train_time_s": 32.7
+    }
+  }
+}

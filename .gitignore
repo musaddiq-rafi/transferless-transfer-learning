@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.log
+.cache/
+wandb/
+*.pt
+*.bin
+*.safetensors

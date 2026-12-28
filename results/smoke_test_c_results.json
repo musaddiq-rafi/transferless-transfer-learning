@@ -1,0 +1,327 @@
+{
+  "experiment": "Smoke Test C \u2014 4-Class 3-Family Cross-Arch Transplant + Well-Tuned LoRA + Zero-Label Instruct-Base Model Diff",
+  "timestamp_utc": "2026-12-28T06:10:59Z",
+  "models": {
+    "donor_instruct": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    "donor_base": "HuggingFaceTB/SmolLM2-135M",
+    "recipient_1": "openai-community/gpt2",
+    "recipient_2": "EleutherAI/pythia-160m"
+  },
+  "part_c1_4way_3family": {
+    "donor_smollm2": {
+      "acc_4way": 87.5,
+      "acc_top1": 0.0,
+      "per_class": {
+        "world": 90.0,
+        "sports": 75.0,
+        "business": 100.0,
+        "science": 85.0
+      }
+    },
+    "gpt2_base": {
+      "eval": {
+        "acc_4way": 92.5,
+        "acc_top1": 0.0,
+        "per_class": {
+          "world": 100.0,
+          "sports": 100.0,
+          "business": 70.0,
+          "science": 100.0
+        }
+      },
+      "neutral_ppl": 31.7904
+    },
+    "pythia_base": {
+      "eval": {
+        "acc_4way": 70.0,
+        "acc_top1": 0.0,
+        "per_class": {
+          "world": 65.0,
+          "sports": 75.0,
+          "business": 65.0,
+          "science": 75.0
+        }
+      },
+      "neutral_ppl": 34.4862
+    },
+    "recipients": {
+      "gpt2": {
+        "cv_cos": 0.7987,
+        "cv_r2": 0.6471,
+        "per_class_cos": [
+          0.9105,
+          0.8499,
+          0.8745,
+          0.8564
+        ],
+        "random_control": {
+          "eval": {
+            "acc_4way": 27.5,
+            "acc_top1": 25.0,
+            "per_class": {
+              "world": 30.0,
+              "sports": 10.0,
+              "business": 50.0,
+              "science": 20.0
+            }
+          },
+          "neutral_ppl": 31.8387,
+          "ppl_delta": 0.0482,
+          "weights_touched": 13833,
+          "pct_weights": 0.01112,
+          "diag": {
+            "sigma_h": 10.703,
+            "max_neu_z": -6.0,
+            "mean_c_task": 26.82,
+            "mode_norm": 43.6,
+            "cls_norm": 25.5
+          }
+        },
+        "ttl_cross_arch": {
+          "eval": {
+            "acc_4way": 100.0,
+            "acc_top1": 100.0,
+            "per_class": {
+              "world": 100.0,
+              "sports": 100.0,
+              "business": 100.0,
+              "science": 100.0
+            }
+          },
+          "neutral_ppl": 31.8389,
+          "ppl_delta": 0.0485,
+          "weights_touched": 13833,
+          "pct_weights": 0.01112,
+          "diag": {
+            "sigma_h": 10.703,
+            "max_neu_z": -6.3,
+            "mean_c_task": 21.46,
+            "mode_norm": 43.6,
+            "cls_norm": 25.5
+          }
+        },
+        "ttl_same_model_oracle": {
+          "eval": {
+            "acc_4way": 100.0,
+            "acc_top1": 100.0,
+            "per_class": {
+              "world": 100.0,
+              "sports": 100.0,
+              "business": 100.0,
+              "science": 100.0
+            }
+          },
+          "neutral_ppl": 31.8389,
+          "ppl_delta": 0.0485,
+          "weights_touched": 13833,
+          "pct_weights": 0.01112,
+          "diag": {
+            "sigma_h": 10.703,
+            "max_neu_z": -6.13,
+            "mean_c_task": 21.46,
+            "mode_norm": 43.6,
+            "cls_norm": 25.5
+          }
+        }
+      },
+      "pythia": {
+        "cv_cos": 0.6038,
+        "cv_r2": 0.4499,
+        "per_class_cos": [
+          0.7626,
+          0.5534,
+          0.7445,
+          0.5545
+        ],
+        "random_control": {
+          "eval": {
+            "acc_4way": 56.2,
+            "acc_top1": 56.2,
+            "per_class": {
+              "world": 15.0,
+              "sports": 80.0,
+              "business": 50.0,
+              "science": 80.0
+            }
+          },
+          "neutral_ppl": 34.5117,
+          "ppl_delta": 0.0255,
+          "weights_touched": 13833,
+          "pct_weights": 0.00852,
+          "diag": {
+            "sigma_h": 3.211,
+            "max_neu_z": -5.52,
+            "mean_c_task": 21.46,
+            "mode_norm": 15.0,
+            "cls_norm": 10.0
+          }
+        },
+        "ttl_cross_arch": {
+          "eval": {
+            "acc_4way": 100.0,
+            "acc_top1": 100.0,
+            "per_class": {
+              "world": 100.0,
+              "sports": 100.0,
+              "business": 100.0,
+              "science": 100.0
+            }
+          },
+          "neutral_ppl": 34.5112,
+          "ppl_delta": 0.025,
+          "weights_touched": 13833,
+          "pct_weights": 0.00852,
+          "diag": {
+            "sigma_h": 3.211,
+            "max_neu_z": -6.86,
+            "mean_c_task": 17.17,
+            "mode_norm": 15.0,
+            "cls_norm": 10.0
+          }
+        },
+        "ttl_same_model_oracle": {
+          "eval": {
+            "acc_4way": 100.0,
+            "acc_top1": 100.0,
+            "per_class": {
+              "world": 100.0,
+              "sports": 100.0,
+              "business": 100.0,
+              "science": 100.0
+            }
+          },
+          "neutral_ppl": 34.5112,
+          "ppl_delta": 0.025,
+          "weights_touched": 13833,
+          "pct_weights": 0.00852,
+          "diag": {
+            "sigma_h": 3.211,
+            "max_neu_z": -6.87,
+            "mean_c_task": 17.17,
+            "mode_norm": 15.0,
+            "cls_norm": 10.0
+          }
+        }
+      }
+    }
+  },
+  "part_c2_lora_baseline": {
+    "eval": {
+      "acc_4way": 100.0,
+      "acc_top1": 100.0,
+      "per_class": {
+        "world": 100.0,
+        "sports": 100.0,
+        "business": 100.0,
+        "science": 100.0
+      }
+    },
+    "neutral_ppl": 34.2173,
+    "backward_passes": 480,
+    "trainable_params": 122880,
+    "pct_weights": 0.0986,
+    "train_time_s": 52.9,
+    "ppl_delta": 2.4269
+  },
+  "part_c3_zero_label_model_diff": {
+    "pushforward_cv_cos": 0.7046,
+    "pushforward_cv_r2": 0.4943,
+    "delta_A_norm": 2.133,
+    "delta_B_raw_norm": 0.801,
+    "inject_norm": 18.0,
+    "donor_base": {
+      "mean_ans_logp": -1.57,
+      "top1_first_tok_acc": 60.0,
+      "greedy_em_acc": 70.0,
+      "samples": []
+    },
+    "donor_instruct": {
+      "mean_ans_logp": -4.22,
+      "top1_first_tok_acc": 10.0,
+      "greedy_em_acc": 30.0,
+      "samples": []
+    },
+    "gpt2_base": {
+      "mean_ans_logp": -5.35,
+      "top1_first_tok_acc": 5.0,
+      "greedy_em_acc": 5.0,
+      "samples": [
+        [
+          "Question: What is the capital of France?",
+          "Paris",
+          "The capital of France is the capital of France."
+        ],
+        [
+          "Question: What is the capital of Italy?",
+          "Rome",
+          "The capital of Italy is the capital of Italy."
+        ],
+        [
+          "Question: What is the capital of Spain?",
+          "Madrid",
+          "The capital of Spain is the capital of Spain."
+        ],
+        [
+          "Question: What is the capital of Canada?",
+          "Ottawa",
+          "The capital of Canada is the capital of Canada."
+        ],
+        [
+          "Question: What is the capital of Australia?",
+          "Canberra",
+          "The capital of Australia is the Commonwealth of Australia."
+        ]
+      ],
+      "neutral_ppl": 31.7904
+    },
+    "control_random_delta": {
+      "mean_ans_logp": -5.326,
+      "top1_first_tok_acc": 5.0,
+      "greedy_em_acc": 5.0,
+      "samples": [],
+      "logp_delta": 0.024,
+      "neutral_ppl": 31.7882,
+      "ppl_delta": -0.0022,
+      "weights_touched": 1537,
+      "pct_weights": 0.00124
+    },
+    "ttl_instruct_minus_base": {
+      "mean_ans_logp": -5.306,
+      "top1_first_tok_acc": 5.0,
+      "greedy_em_acc": 5.0,
+      "samples": [
+        [
+          "Question: What is the capital of France?",
+          "Paris",
+          "The capital of France is the capital of France."
+        ],
+        [
+          "Question: What is the capital of Italy?",
+          "Rome",
+          "The capital of Italy is the capital of Italy."
+        ],
+        [
+          "Question: What is the capital of Spain?",
+          "Madrid",
+          "The capital of Spain is the capital of Spain."
+        ],
+        [
+          "Question: What is the capital of Canada?",
+          "Ottawa",
+          "The capital of Canada is the capital of Canada."
+        ],
+        [
+          "Question: What is the capital of Australia?",
+          "Canberra",
+          "The capital of Australia is the Commonwealth of Australia."
+        ]
+      ],
+      "logp_delta": 0.044,
+      "neutral_ppl": 31.7882,
+      "ppl_delta": -0.0022,
+      "weights_touched": 1537,
+      "pct_weights": 0.00124
+    }
+  },
+  "wall_time_s": 249.5
+}
