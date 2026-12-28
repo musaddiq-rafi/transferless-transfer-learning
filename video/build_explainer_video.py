@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from gtts import gTTS
 
-ROOT = Path("/home/antigravity/ttl")
+ROOT = Path(__file__).resolve().parents[1]
 FIG_DIR = ROOT / "paper" / "figures"
 OUT_DIR = ROOT / "video"
 OUT_DIR.mkdir(parents=True, exist_ok=True)

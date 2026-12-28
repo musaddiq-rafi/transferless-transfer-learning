@@ -1,16 +1,15 @@
 """
 TTL Autonomous Weight-Space Editor Agent (agent.py).
 
-Gives ANY frontier reasoning LLM (Gemini, OpenAI / OpenRouter / local vLLM, Anthropic)
+Gives ANY frontier reasoning LLM (Gemini, OpenAI / OpenRouter / local vLLM)
 structured, strictly gradient-free tools to inspect two arbitrary LLMs, align their
 representation spaces without labels, edit <0.02% of the recipient's weights directly,
 audit catastrophic forgetting & adversarial false triggers, decide whether to harden
 the context gate or rollback, and export a portable .ttlpatch.npz artifact.
 
-Supports 4 providers (zero vendor lock-in):
+Supports 3 providers (zero vendor lock-in):
   --provider gemini     Uses GOOGLE_API_KEY / GEMINI_API_KEY via google-genai REST
   --provider openai     Uses OPENAI_API_KEY (or OPENAI_BASE_URL for OpenRouter/vLLM/Ollama)
-  --provider anthropic  Uses ANTHROPIC_API_KEY via Messages tool-use API
   --provider demo       0-credit deterministic reasoning policy exercising the EXACT
                         same JSON tool-calling loop end-to-end for local verification!
 
@@ -254,7 +253,7 @@ class TTLAgentToolkit:
             if joint > best_score:
                 best_score = joint
                 best_l = l
-        return {"recipient_layer": self.rec_layer, "alignment_by_donor_layer": report, "best_donor_layer_by_r2": best_l}
+        return {"recipient_layer": self.rec_layer, "alignment_by_donor_layer": report, "best_donor_layer": best_l}
 
     def tool_extract_donor_skill(self, donor_layer: int) -> dict:
         l = int(donor_layer)
@@ -356,7 +355,7 @@ class TTLAgentToolkit:
 
     def tool_export_patch(self, filename: str) -> dict:
         assert self._last_patch_tensors is not None, "No active patch to export."
-        out_dir = "/home/antigravity/ttl/results/patches"
+        out_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "patches")
         os.makedirs(out_dir, exist_ok=True)
         safe_name = os.path.basename(filename)
         if not safe_name.endswith(".npz"):
@@ -372,11 +371,11 @@ class TTLAgentToolkit:
             "recipient_layer": p["layer"],
         }
         if p["type"] == "swiglu":
-            np.savez_compressed(path, layer=np.array([p["layer"]]), units=np.array(p["units"]),
-                                gates=p["gates"], ups=p["ups"], downs=p["downs"], meta=np.array([json.dumps(meta)]))
+            np.savez_compressed(path, layer=np.array([p["layer"]]), unit_indices=np.array(p["units"]),
+                                gates=p["gates"], ups=p["ups"], downs=p["downs"], meta_json=np.array([json.dumps(meta)]))
         else:
-            np.savez_compressed(path, layer=np.array([p["layer"]]), units=np.array(p["units"]),
-                                keys=p["keys"], biases=p["biases"], values=p["values"], meta=np.array([json.dumps(meta)]))
+            np.savez_compressed(path, layer=np.array([p["layer"]]), unit_indices=np.array(p["units"]),
+                                keys=p["keys"], biases=p["biases"], values=p["values"], meta_json=np.array([json.dumps(meta)]))
         return {"saved_path": path, "size_kb": round(os.path.getsize(path) / 1024.0, 2), "meta": meta}
 
 
@@ -475,10 +474,10 @@ def run_demo_autonomous_agent(toolkit: TTLAgentToolkit) -> List[dict]:
 
     # Turn 2: Unsupervised alignment probe
     align = step(2, f"Probe unsupervised CV R^2 alignment across late donor layers {cands} to find geometric twin layer.", "probe_alignment", {"candidate_donor_layers": cands})
-    best_l = align["best_donor_layer_by_r2"]
+    best_l = align["best_donor_layer"]
 
     # Turn 3: Donor-only skill extraction
-    step(3, f"Layer {best_l} achieved the highest unsupervised CV R^2. Extract Donor-only subspace at layer {best_l}.", "extract_donor_skill", {"donor_layer": best_l})
+    step(3, f"Layer {best_l} achieved the highest joint score (alignment R^2 x donor CV accuracy). Extract Donor-only subspace at layer {best_l}.", "extract_donor_skill", {"donor_layer": best_l})
 
     # Turn 4: Locate quiet MLP slots
     step(4, f"Recipient uses {info['recipient']['mlp_type']}; locate {k_neurons} quietest MLP neurons in layer {info['recipient']['target_layer']}.", "locate_quiet_neurons", {"k": k_neurons})
@@ -546,7 +545,7 @@ def main():
     else:
         raise ValueError(args.provider)
 
-    out_path = "/home/antigravity/ttl/results/agent_demo_trace.json"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "agent_demo_trace.json")
     with open(out_path, "w") as f:
         json.dump({
             "provider": args.provider,

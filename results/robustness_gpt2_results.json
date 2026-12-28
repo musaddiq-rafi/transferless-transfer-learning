@@ -1,0 +1,716 @@
+{
+  "experiment": "Robustness of cross-architecture transfer",
+  "donor": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "recipient": "openai-community/gpt2",
+  "n_draws": 8,
+  "donor_layer": 27,
+  "wall_time_s": 1227.8,
+  "tasks": {
+    "sst2": {
+      "n_large": 800,
+      "large_test_summary": {
+        "base": {
+          "mean": 59.9,
+          "sd": 0.0
+        },
+        "base_prior_corrected": {
+          "mean": 70.1,
+          "sd": 1.7
+        },
+        "random_control": {
+          "mean": 45.3,
+          "sd": 5.5
+        },
+        "ttl_published": {
+          "mean": 75.6,
+          "sd": 3.7
+        },
+        "ttl_disjoint": {
+          "mean": 73.0,
+          "sd": 4.5
+        },
+        "ttl_prose_only": {
+          "mean": 63.5,
+          "sd": 4.1
+        },
+        "same_model_oracle": {
+          "mean": 76.0,
+          "sd": 1.7
+        },
+        "donor_probe": {
+          "mean": 74.7,
+          "sd": 3.8
+        }
+      },
+      "per_draw": {
+        "base": [
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          },
+          {
+            "paper": 59.0,
+            "large": 59.9
+          }
+        ],
+        "base_prior_corrected": [
+          {
+            "paper": 64.5,
+            "large": 69.5
+          },
+          {
+            "paper": 65.5,
+            "large": 70.6
+          },
+          {
+            "paper": 64.5,
+            "large": 68.9
+          },
+          {
+            "paper": 65.0,
+            "large": 70.2
+          },
+          {
+            "paper": 68.0,
+            "large": 73.1
+          },
+          {
+            "paper": 64.5,
+            "large": 68.9
+          },
+          {
+            "paper": 64.5,
+            "large": 67.9
+          },
+          {
+            "paper": 66.5,
+            "large": 71.6
+          }
+        ],
+        "random_control": [
+          {
+            "paper": 34.0,
+            "large": 39.1
+          },
+          {
+            "paper": 39.0,
+            "large": 42.5
+          },
+          {
+            "paper": 53.0,
+            "large": 50.5
+          },
+          {
+            "paper": 46.5,
+            "large": 49.5
+          },
+          {
+            "paper": 43.0,
+            "large": 40.1
+          },
+          {
+            "paper": 38.0,
+            "large": 40.0
+          },
+          {
+            "paper": 47.0,
+            "large": 48.0
+          },
+          {
+            "paper": 52.5,
+            "large": 52.8
+          }
+        ],
+        "ttl_published": [
+          {
+            "paper": 76.5,
+            "large": 75.6
+          },
+          {
+            "paper": 75.5,
+            "large": 76.2
+          },
+          {
+            "paper": 78.0,
+            "large": 77.5
+          },
+          {
+            "paper": 76.5,
+            "large": 75.6
+          },
+          {
+            "paper": 78.5,
+            "large": 79.1
+          },
+          {
+            "paper": 65.5,
+            "large": 67.0
+          },
+          {
+            "paper": 77.5,
+            "large": 78.0
+          },
+          {
+            "paper": 74.5,
+            "large": 75.9
+          }
+        ],
+        "ttl_disjoint": [
+          {
+            "paper": 76.5,
+            "large": 76.4
+          },
+          {
+            "paper": 75.0,
+            "large": 76.1
+          },
+          {
+            "paper": 74.5,
+            "large": 72.8
+          },
+          {
+            "paper": 79.0,
+            "large": 79.6
+          },
+          {
+            "paper": 71.5,
+            "large": 70.0
+          },
+          {
+            "paper": 75.0,
+            "large": 74.1
+          },
+          {
+            "paper": 63.0,
+            "large": 66.4
+          },
+          {
+            "paper": 64.5,
+            "large": 68.4
+          }
+        ],
+        "ttl_prose_only": [
+          {
+            "paper": 63.0,
+            "large": 64.2
+          },
+          {
+            "paper": 66.5,
+            "large": 67.0
+          },
+          {
+            "paper": 64.5,
+            "large": 64.9
+          },
+          {
+            "paper": 53.5,
+            "large": 57.0
+          },
+          {
+            "paper": 68.0,
+            "large": 68.6
+          },
+          {
+            "paper": 64.5,
+            "large": 64.8
+          },
+          {
+            "paper": 61.0,
+            "large": 63.5
+          },
+          {
+            "paper": 55.0,
+            "large": 57.9
+          }
+        ],
+        "same_model_oracle": [
+          {
+            "paper": 80.5,
+            "large": 77.5
+          },
+          {
+            "paper": 72.5,
+            "large": 74.9
+          },
+          {
+            "paper": 80.0,
+            "large": 77.5
+          },
+          {
+            "paper": 75.5,
+            "large": 76.5
+          },
+          {
+            "paper": 78.0,
+            "large": 78.6
+          },
+          {
+            "paper": 73.5,
+            "large": 74.2
+          },
+          {
+            "paper": 73.5,
+            "large": 74.6
+          },
+          {
+            "paper": 75.0,
+            "large": 74.4
+          }
+        ],
+        "donor_probe": [
+          {
+            "paper": 77.0,
+            "large": 78.2,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 79.5,
+            "large": 77.5,
+            "own_calibration_prompts": 96.9
+          },
+          {
+            "paper": 75.5,
+            "large": 74.1,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 82.5,
+            "large": 79.2,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 77.0,
+            "large": 76.1,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 71.5,
+            "large": 69.4,
+            "own_calibration_prompts": 90.6
+          },
+          {
+            "paper": 75.0,
+            "large": 74.2,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 67.5,
+            "large": 69.2,
+            "own_calibration_prompts": 100.0
+          }
+        ]
+      },
+      "donor_layers_draw0": {
+        "20": {
+          "unsup_r2": 0.4236,
+          "donor_cv_acc": 62.5,
+          "ttl_acc": {
+            "paper": 64.5,
+            "large": 67.1
+          }
+        },
+        "24": {
+          "unsup_r2": 0.3845,
+          "donor_cv_acc": 70.3,
+          "ttl_acc": {
+            "paper": 75.0,
+            "large": 75.5
+          }
+        },
+        "27": {
+          "unsup_r2": 0.4085,
+          "donor_cv_acc": 70.3,
+          "ttl_acc": {
+            "paper": 76.5,
+            "large": 75.6
+          }
+        },
+        "28": {
+          "unsup_r2": 0.3994,
+          "donor_cv_acc": 71.9,
+          "ttl_acc": {
+            "paper": 76.0,
+            "large": 76.1
+          }
+        }
+      }
+    },
+    "ag_news": {
+      "n_large": 1000,
+      "large_test_summary": {
+        "base": {
+          "mean": 67.6,
+          "sd": 0.0
+        },
+        "base_prior_corrected": {
+          "mean": 69.4,
+          "sd": 0.6
+        },
+        "random_control": {
+          "mean": 26.5,
+          "sd": 7.6
+        },
+        "ttl_published": {
+          "mean": 85.5,
+          "sd": 0.7
+        },
+        "ttl_disjoint": {
+          "mean": 85.5,
+          "sd": 0.7
+        },
+        "ttl_prose_only": {
+          "mean": 82.6,
+          "sd": 1.1
+        },
+        "same_model_oracle": {
+          "mean": 84.2,
+          "sd": 1.8
+        },
+        "donor_probe": {
+          "mean": 84.9,
+          "sd": 1.0
+        }
+      },
+      "per_draw": {
+        "base": [
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          },
+          {
+            "paper": 64.0,
+            "large": 67.6
+          }
+        ],
+        "base_prior_corrected": [
+          {
+            "paper": 67.5,
+            "large": 68.4
+          },
+          {
+            "paper": 68.0,
+            "large": 68.5
+          },
+          {
+            "paper": 68.5,
+            "large": 69.7
+          },
+          {
+            "paper": 69.0,
+            "large": 69.6
+          },
+          {
+            "paper": 69.5,
+            "large": 69.8
+          },
+          {
+            "paper": 69.0,
+            "large": 69.9
+          },
+          {
+            "paper": 68.5,
+            "large": 69.8
+          },
+          {
+            "paper": 69.5,
+            "large": 69.7
+          }
+        ],
+        "random_control": [
+          {
+            "paper": 21.0,
+            "large": 22.7
+          },
+          {
+            "paper": 29.5,
+            "large": 32.6
+          },
+          {
+            "paper": 32.5,
+            "large": 34.2
+          },
+          {
+            "paper": 26.0,
+            "large": 19.4
+          },
+          {
+            "paper": 20.0,
+            "large": 22.9
+          },
+          {
+            "paper": 13.5,
+            "large": 17.2
+          },
+          {
+            "paper": 24.0,
+            "large": 24.7
+          },
+          {
+            "paper": 42.0,
+            "large": 38.2
+          }
+        ],
+        "ttl_published": [
+          {
+            "paper": 84.0,
+            "large": 84.8
+          },
+          {
+            "paper": 86.5,
+            "large": 86.1
+          },
+          {
+            "paper": 83.0,
+            "large": 84.3
+          },
+          {
+            "paper": 85.0,
+            "large": 85.4
+          },
+          {
+            "paper": 82.5,
+            "large": 85.6
+          },
+          {
+            "paper": 86.5,
+            "large": 85.7
+          },
+          {
+            "paper": 84.5,
+            "large": 85.8
+          },
+          {
+            "paper": 86.0,
+            "large": 86.4
+          }
+        ],
+        "ttl_disjoint": [
+          {
+            "paper": 86.5,
+            "large": 86.0
+          },
+          {
+            "paper": 82.0,
+            "large": 84.2
+          },
+          {
+            "paper": 82.5,
+            "large": 85.6
+          },
+          {
+            "paper": 85.5,
+            "large": 85.0
+          },
+          {
+            "paper": 82.5,
+            "large": 85.6
+          },
+          {
+            "paper": 86.0,
+            "large": 85.6
+          },
+          {
+            "paper": 85.0,
+            "large": 86.6
+          },
+          {
+            "paper": 83.0,
+            "large": 85.3
+          }
+        ],
+        "ttl_prose_only": [
+          {
+            "paper": 79.5,
+            "large": 81.5
+          },
+          {
+            "paper": 79.5,
+            "large": 81.5
+          },
+          {
+            "paper": 80.5,
+            "large": 82.7
+          },
+          {
+            "paper": 80.0,
+            "large": 83.4
+          },
+          {
+            "paper": 81.0,
+            "large": 81.9
+          },
+          {
+            "paper": 83.5,
+            "large": 81.6
+          },
+          {
+            "paper": 82.0,
+            "large": 84.6
+          },
+          {
+            "paper": 81.0,
+            "large": 83.4
+          }
+        ],
+        "same_model_oracle": [
+          {
+            "paper": 80.5,
+            "large": 82.2
+          },
+          {
+            "paper": 86.5,
+            "large": 86.0
+          },
+          {
+            "paper": 81.5,
+            "large": 81.9
+          },
+          {
+            "paper": 81.5,
+            "large": 83.5
+          },
+          {
+            "paper": 78.0,
+            "large": 82.7
+          },
+          {
+            "paper": 86.0,
+            "large": 84.8
+          },
+          {
+            "paper": 85.0,
+            "large": 86.5
+          },
+          {
+            "paper": 82.5,
+            "large": 85.6
+          }
+        ],
+        "donor_probe": [
+          {
+            "paper": 85.0,
+            "large": 86.1,
+            "own_calibration_prompts": 96.2
+          },
+          {
+            "paper": 81.5,
+            "large": 83.5,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 83.5,
+            "large": 85.2,
+            "own_calibration_prompts": 93.8
+          },
+          {
+            "paper": 81.5,
+            "large": 85.4,
+            "own_calibration_prompts": 97.5
+          },
+          {
+            "paper": 84.0,
+            "large": 85.8,
+            "own_calibration_prompts": 97.5
+          },
+          {
+            "paper": 81.5,
+            "large": 83.5,
+            "own_calibration_prompts": 100.0
+          },
+          {
+            "paper": 83.5,
+            "large": 85.2,
+            "own_calibration_prompts": 93.8
+          },
+          {
+            "paper": 80.0,
+            "large": 84.8,
+            "own_calibration_prompts": 88.8
+          }
+        ]
+      },
+      "donor_layers_draw0": {
+        "20": {
+          "unsup_r2": 0.4828,
+          "donor_cv_acc": 68.8,
+          "ttl_acc": {
+            "paper": 82.5,
+            "large": 83.1
+          }
+        },
+        "24": {
+          "unsup_r2": 0.3645,
+          "donor_cv_acc": 85.0,
+          "ttl_acc": {
+            "paper": 82.5,
+            "large": 84.5
+          }
+        },
+        "27": {
+          "unsup_r2": 0.3994,
+          "donor_cv_acc": 87.5,
+          "ttl_acc": {
+            "paper": 84.0,
+            "large": 84.8
+          }
+        },
+        "28": {
+          "unsup_r2": 0.4063,
+          "donor_cv_acc": 88.8,
+          "ttl_acc": {
+            "paper": 84.0,
+            "large": 84.8
+          }
+        }
+      }
+    }
+  }
+}

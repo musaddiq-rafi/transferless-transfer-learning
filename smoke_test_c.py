@@ -847,8 +847,8 @@ def main():
     print(f"Total wall time: {wall_s:.1f}s")
 
     # Save complete persistent JSON results
-    os.makedirs("/home/antigravity/ttl/results", exist_ok=True)
-    out_path = "/home/antigravity/ttl/results/smoke_test_c_results.json"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "smoke_test_c_results.json")
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     payload = {
         "experiment": "Smoke Test C — 4-Class 3-Family Cross-Arch Transplant + Well-Tuned LoRA + Zero-Label Instruct-Base Model Diff",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
