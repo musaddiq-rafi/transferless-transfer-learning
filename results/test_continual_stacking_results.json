@@ -1,0 +1,87 @@
+{
+  "experiment": "Test E \u2014 Continual Multi-Task Stacking (SST-2 + AG-News) & Patch Algebra vs Sequential Rank-8 LoRA",
+  "timestamp_utc": "2026-12-28T07:50:12Z",
+  "patch_sizes_bytes": {
+    "sst2_patch_bytes": 21357,
+    "agnews_patch_bytes": 49026
+  },
+  "base_gpt2": {
+    "sst2": {
+      "acc_kway": 59.0,
+      "acc_top1": 0.0
+    },
+    "ag_news": {
+      "acc_kway": 64.0,
+      "acc_top1": 0.0
+    },
+    "wikitext2_ppl": 72.5923
+  },
+  "ttl_continual": {
+    "stage1_sst2": {
+      "sst2": {
+        "acc_kway": 76.5,
+        "acc_top1": 76.5
+      },
+      "ag_news": {
+        "acc_kway": 64.0,
+        "acc_top1": 0.0
+      },
+      "wikitext2_ppl": 72.7233
+    },
+    "stage2_sst2_plus_agnews": {
+      "sst2": {
+        "acc_kway": 76.5,
+        "acc_top1": 76.5
+      },
+      "ag_news": {
+        "acc_kway": 83.5,
+        "acc_top1": 82.5
+      },
+      "wikitext2_ppl": 72.8114,
+      "total_weights_touched": 21518,
+      "pct_weights": 0.01729
+    },
+    "stage3_reverted_sst2": {
+      "sst2": {
+        "acc_kway": 59.0,
+        "acc_top1": 0.0
+      },
+      "ag_news": {
+        "acc_kway": 83.5,
+        "acc_top1": 82.5
+      },
+      "wikitext2_ppl": 72.6776,
+      "hot_swap_ms": 92.6
+    },
+    "task1_kway_forgetting": 0.0
+  },
+  "sequential_lora_r8": {
+    "after_task1_sst2": {
+      "sst2": {
+        "acc_kway": 74.5,
+        "acc_top1": 74.5
+      },
+      "ag_news": {
+        "acc_kway": 65.0,
+        "acc_top1": 0.0
+      },
+      "wikitext2_ppl": 91.2257,
+      "backward_passes": 512
+    },
+    "after_task2_agnews": {
+      "sst2": {
+        "acc_kway": 51.0,
+        "acc_top1": 51.0
+      },
+      "ag_news": {
+        "acc_kway": 82.0,
+        "acc_top1": 82.0
+      },
+      "wikitext2_ppl": 110.8473,
+      "backward_passes": 1152
+    },
+    "task1_kway_forgetting": -23.5,
+    "task1_top1_forgetting": -23.5
+  },
+  "wall_time_s": 499.0
+}

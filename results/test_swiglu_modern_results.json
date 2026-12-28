@@ -1,0 +1,249 @@
+{
+  "experiment": "Test D \u2014 Modern Bias-Free SwiGLU + RMSNorm Bidirectional Transfer (Qwen2.5-0.5B <-> SmolLM2-135M)",
+  "directions": {
+    "qwen2smol": {
+      "direction": "qwen2smol",
+      "donor_model": "Qwen/Qwen2.5-0.5B",
+      "donor_hidden_size": 896,
+      "recipient_model": "HuggingFaceTB/SmolLM2-135M",
+      "recipient_hidden_size": 576,
+      "selected_donor_layer": 16,
+      "recipient_layer": 29,
+      "neurons_edited": 5,
+      "quiet_units": [
+        839,
+        579,
+        820,
+        990,
+        1020
+      ],
+      "unsup_layer_alignment": {
+        "16": {
+          "cv_cos": 0.701,
+          "cv_r2": 0.4483,
+          "reg": 500.0
+        },
+        "19": {
+          "cv_cos": 0.6825,
+          "cv_r2": 0.4195,
+          "reg": 500.0
+        },
+        "21": {
+          "cv_cos": 0.6467,
+          "cv_r2": 0.3642,
+          "reg": 150.0
+        },
+        "23": {
+          "cv_cos": 0.6686,
+          "cv_r2": 0.4024,
+          "reg": 150.0
+        }
+      },
+      "best_unsup_cv_cos": 0.701,
+      "best_unsup_cv_r2": 0.4483,
+      "per_class_cos_vs_oracle": [
+        0.4767,
+        0.4425,
+        0.4393,
+        0.5974
+      ],
+      "mean_cos_vs_oracle": 0.489,
+      "donor_base": {
+        "acc_kway": 60.0,
+        "acc_top1": 0.0,
+        "donor_cv_acc": 75.0
+      },
+      "recipient_base": {
+        "acc_kway": 65.5,
+        "acc_top1": 0.0,
+        "wikitext2_ppl": 39.4313
+      },
+      "random_control": {
+        "eval": {
+          "acc_kway": 30.0,
+          "acc_top1": 5.0
+        },
+        "wikitext2_ppl": 39.4201,
+        "ppl_delta": -0.0112,
+        "weights_touched": 8640,
+        "pct_weights": 0.00642,
+        "diag": {
+          "rms_h": 33.442,
+          "task_gate_mean": 21.46,
+          "task_gate_min": 19.6,
+          "neu_gate_p995": -11.2,
+          "neu_silu_max_abs": 0.00027,
+          "u_task_std": 0.0024,
+          "mode_norm": 81.71,
+          "cls_norm": 71.74
+        }
+      },
+      "ttl_cross_arch": {
+        "eval": {
+          "acc_kway": 84.0,
+          "acc_top1": 31.5
+        },
+        "wikitext2_ppl": 39.4201,
+        "ppl_delta": -0.0112,
+        "weights_touched": 8640,
+        "pct_weights": 0.00642,
+        "diag": {
+          "rms_h": 33.442,
+          "task_gate_mean": 21.46,
+          "task_gate_min": 19.6,
+          "neu_gate_p995": -11.2,
+          "neu_silu_max_abs": 0.00027,
+          "u_task_std": 0.0024,
+          "mode_norm": 81.71,
+          "cls_norm": 71.74
+        }
+      },
+      "ttl_same_model_oracle": {
+        "eval": {
+          "acc_kway": 85.0,
+          "acc_top1": 34.5
+        },
+        "wikitext2_ppl": 39.4203,
+        "ppl_delta": -0.011,
+        "weights_touched": 8640,
+        "pct_weights": 0.00642,
+        "diag": {
+          "rms_h": 33.442,
+          "task_gate_mean": 21.46,
+          "task_gate_min": 19.6,
+          "neu_gate_p995": -11.2,
+          "neu_silu_max_abs": 0.00027,
+          "u_task_std": 0.0024,
+          "mode_norm": 81.71,
+          "cls_norm": 71.74
+        }
+      },
+      "wall_time_s": 348.4
+    },
+    "smol2qwen": {
+      "direction": "smol2qwen",
+      "donor_model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "donor_hidden_size": 576,
+      "recipient_model": "Qwen/Qwen2.5-0.5B",
+      "recipient_hidden_size": 896,
+      "test_n": 120,
+      "ppl_n": 20,
+      "selected_donor_layer": 20,
+      "recipient_layer": 23,
+      "neurons_edited": 5,
+      "quiet_units": [
+        2264,
+        3447,
+        2063,
+        2356,
+        4596
+      ],
+      "unsup_layer_alignment": {
+        "20": {
+          "cv_cos": 0.702,
+          "cv_r2": 0.4566,
+          "reg": 500.0
+        },
+        "24": {
+          "cv_cos": 0.6166,
+          "cv_r2": 0.3447,
+          "reg": 500.0
+        },
+        "27": {
+          "cv_cos": 0.6481,
+          "cv_r2": 0.3842,
+          "reg": 150.0
+        },
+        "29": {
+          "cv_cos": 0.6916,
+          "cv_r2": 0.4563,
+          "reg": 150.0
+        }
+      },
+      "best_unsup_cv_cos": 0.702,
+      "best_unsup_cv_r2": 0.4566,
+      "per_class_cos_vs_oracle": [
+        0.4647,
+        0.4798,
+        0.4378,
+        0.4206
+      ],
+      "mean_cos_vs_oracle": 0.4507,
+      "donor_base": {
+        "acc_kway": 58.3,
+        "acc_top1": 0.0,
+        "donor_cv_acc": 68.8
+      },
+      "recipient_base": {
+        "acc_kway": 57.5,
+        "acc_top1": 0.0,
+        "wikitext2_ppl": 26.5942
+      },
+      "random_control": {
+        "eval": {
+          "acc_kway": 29.2,
+          "acc_top1": 16.7
+        },
+        "wikitext2_ppl": 26.5957,
+        "ppl_delta": 0.0015,
+        "weights_touched": 13440,
+        "pct_weights": 0.00272,
+        "diag": {
+          "rms_h": 2.63,
+          "unlabeled_gap_to_top1": 6.67,
+          "task_gate_mean": 21.46,
+          "task_gate_min": 20.87,
+          "neu_gate_p995": -11.49,
+          "neu_silu_max_abs": 0.0002,
+          "u_task_std": 0.0014,
+          "mode_norm": 17.51,
+          "cls_norm": 8.06
+        }
+      },
+      "ttl_cross_arch": {
+        "eval": {
+          "acc_kway": 77.5,
+          "acc_top1": 64.2
+        },
+        "wikitext2_ppl": 26.595,
+        "ppl_delta": 0.0008,
+        "weights_touched": 13440,
+        "pct_weights": 0.00272,
+        "diag": {
+          "rms_h": 2.63,
+          "unlabeled_gap_to_top1": 6.67,
+          "task_gate_mean": 21.46,
+          "task_gate_min": 20.87,
+          "neu_gate_p995": -11.49,
+          "neu_silu_max_abs": 0.0002,
+          "u_task_std": 0.0014,
+          "mode_norm": 17.51,
+          "cls_norm": 8.06
+        }
+      },
+      "ttl_same_model_oracle": {
+        "eval": {
+          "acc_kway": 81.7,
+          "acc_top1": 60.8
+        },
+        "wikitext2_ppl": 26.5955,
+        "ppl_delta": 0.0013,
+        "weights_touched": 13440,
+        "pct_weights": 0.00272,
+        "diag": {
+          "rms_h": 2.63,
+          "unlabeled_gap_to_top1": 6.67,
+          "task_gate_mean": 21.46,
+          "task_gate_min": 20.87,
+          "neu_gate_p995": -11.49,
+          "neu_silu_max_abs": 0.0002,
+          "u_task_std": 0.0014,
+          "mode_norm": 17.51,
+          "cls_norm": 8.06
+        }
+      },
+      "wall_time_s": 417.3
+    }
+  },
+  "timestamp_utc": "2026-12-28T07:34:34Z"
+}

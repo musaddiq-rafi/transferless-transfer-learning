@@ -1,0 +1,267 @@
+{
+  "provider": "demo",
+  "donor": "HuggingFaceTB/SmolLM2-135M-Instruct",
+  "recipient": "openai-community/gpt2",
+  "task": "ag_news",
+  "wall_time_s": 121.3,
+  "trace": [
+    {
+      "turn": 1,
+      "thought": "Inspect both models first to discover architectures, widths, MLP types, and base metrics.",
+      "tool": "inspect_models",
+      "args": {},
+      "result": {
+        "task": "ag_news",
+        "num_classes": 4,
+        "class_tokens": [
+          " world",
+          " sports",
+          " business",
+          " science"
+        ],
+        "donor": {
+          "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "arch": "llama",
+          "num_layers": 30,
+          "hidden_size": 576,
+          "params": 134515008
+        },
+        "recipient": {
+          "model": "openai-community/gpt2",
+          "arch": "gpt2",
+          "mlp_type": "gelu_differential",
+          "num_layers": 12,
+          "target_layer": 11,
+          "hidden_size": 768,
+          "params": 124439808,
+          "recommended_quiet_neurons": 9,
+          "base_acc_kway": 57.5,
+          "base_acc_top1": 0.0,
+          "base_wikitext2_ppl": 67.273
+        },
+        "autograd_guard": "BLOCKED (0 gradients enforced)"
+      }
+    },
+    {
+      "turn": 2,
+      "thought": "Probe unsupervised CV R^2 alignment across late donor layers [20, 24, 27, 28] to find geometric twin layer.",
+      "tool": "probe_alignment",
+      "args": {
+        "candidate_donor_layers": [
+          20,
+          24,
+          27,
+          28
+        ]
+      },
+      "result": {
+        "recipient_layer": 11,
+        "alignment_by_donor_layer": {
+          "20": {
+            "cv_cos": 0.7225,
+            "cv_r2": 0.4828,
+            "donor_cv_acc": 68.8,
+            "joint_score": 0.3322,
+            "reg": 500.0
+          },
+          "24": {
+            "cv_cos": 0.6347,
+            "cv_r2": 0.3645,
+            "donor_cv_acc": 85.0,
+            "joint_score": 0.3099,
+            "reg": 150.0
+          },
+          "27": {
+            "cv_cos": 0.6607,
+            "cv_r2": 0.3994,
+            "donor_cv_acc": 87.5,
+            "joint_score": 0.3495,
+            "reg": 150.0
+          },
+          "28": {
+            "cv_cos": 0.6626,
+            "cv_r2": 0.4063,
+            "donor_cv_acc": 88.8,
+            "joint_score": 0.3608,
+            "reg": 150.0
+          }
+        },
+        "best_donor_layer_by_r2": 28
+      }
+    },
+    {
+      "turn": 3,
+      "thought": "Layer 28 achieved the highest unsupervised CV R^2. Extract Donor-only subspace at layer 28.",
+      "tool": "extract_donor_skill",
+      "args": {
+        "donor_layer": 28
+      },
+      "result": {
+        "donor_layer": 28,
+        "subspace_shape": [
+          576,
+          4
+        ],
+        "donor_5fold_cv_acc": 88.8,
+        "ridge_reg": 50.0,
+        "recipient_labels_used": 0
+      }
+    },
+    {
+      "turn": 4,
+      "thought": "Recipient uses gelu_differential; locate 9 quietest MLP neurons in layer 11.",
+      "tool": "locate_quiet_neurons",
+      "args": {
+        "k": 9
+      },
+      "result": {
+        "recipient_layer": 11,
+        "quiet_units": [
+          3029,
+          737,
+          2013,
+          1623,
+          127,
+          179,
+          2997,
+          1097,
+          767
+        ],
+        "neutral_impacts": [
+          0.0857,
+          0.2485,
+          0.2685,
+          0.2839,
+          0.2981,
+          0.3088,
+          0.3119,
+          0.3247,
+          0.3399
+        ]
+      }
+    },
+    {
+      "turn": 5,
+      "thought": "Compile cross-architecture pullback W_B = M W_A and fold into quiet neurons (standard gate).",
+      "tool": "compile_and_patch",
+      "args": {
+        "hardened_gate": false
+      },
+      "result": {
+        "status": "patched",
+        "hardened_gate": false,
+        "mlp_type": "gelu",
+        "weights_touched": 13833,
+        "pct_weights": 0.01112,
+        "backward_passes": 0,
+        "diagnostics": {
+          "sigma_h": 10.843,
+          "max_neu_z": -6.87,
+          "mean_c_task": 33.53,
+          "mode_norm": 44.17,
+          "cls_norm": 25.83
+        }
+      }
+    },
+    {
+      "turn": 6,
+      "thought": "Verify target accuracy, WikiText-2 PPL delta, and adversarial colon false-trigger rate.",
+      "tool": "verify_checkpoint",
+      "args": {},
+      "result": {
+        "target_acc_kway": 80.0,
+        "target_acc_top1": 80.0,
+        "gain_vs_base_kway": 22.5,
+        "wikitext2_ppl": 67.093,
+        "ppl_delta": -0.1798,
+        "adversarial_colon": {
+          "mean_kl": 0.02099,
+          "max_kl": 0.33075,
+          "top1_agree_pct": 95.0,
+          "false_trigger_pct": 10.0,
+          "max_neuron_preact_z": 7.18
+        },
+        "total_forward_passes": 498,
+        "backward_passes": 0
+      }
+    },
+    {
+      "turn": 7,
+      "thought": "Detected adversarial colon false triggers (10.0%, KL=0.02099). Rolling back to harden context gate.",
+      "tool": "rollback",
+      "args": {},
+      "result": {
+        "status": "rolled_back_to_base"
+      }
+    },
+    {
+      "turn": 8,
+      "thought": "Recompiling patch with hardened_gate=True (generic unlabeled colon distractors).",
+      "tool": "compile_and_patch",
+      "args": {
+        "hardened_gate": true
+      },
+      "result": {
+        "status": "patched",
+        "hardened_gate": true,
+        "mlp_type": "gelu",
+        "weights_touched": 13833,
+        "pct_weights": 0.01112,
+        "backward_passes": 0,
+        "diagnostics": {
+          "sigma_h": 10.843,
+          "max_neu_z": -6.31,
+          "mean_c_task": 41.91,
+          "mode_norm": 44.17,
+          "cls_norm": 25.83
+        }
+      }
+    },
+    {
+      "turn": 9,
+      "thought": "Re-verifying hardened checkpoint across accuracy, WikiText-2 PPL, and adversarial colons.",
+      "tool": "verify_checkpoint",
+      "args": {},
+      "result": {
+        "target_acc_kway": 80.0,
+        "target_acc_top1": 80.0,
+        "gain_vs_base_kway": 22.5,
+        "wikitext2_ppl": 67.093,
+        "ppl_delta": -0.1798,
+        "adversarial_colon": {
+          "mean_kl": 0.02006,
+          "max_kl": 0.33076,
+          "top1_agree_pct": 95.0,
+          "false_trigger_pct": 5.0,
+          "max_neuron_preact_z": 4.64
+        },
+        "total_forward_passes": 664,
+        "backward_passes": 0
+      }
+    },
+    {
+      "turn": 10,
+      "thought": "Verification passed (Acc=80.0%, PPL \u0394=-0.180). Exporting portable patch.",
+      "tool": "export_patch",
+      "args": {
+        "filename": "agent_ag_news_llama_to_gpt2.ttlpatch.npz"
+      },
+      "result": {
+        "saved_path": "/home/antigravity/ttl/results/patches/agent_ag_news_llama_to_gpt2.ttlpatch.npz",
+        "size_kb": 47.93,
+        "meta": {
+          "donor": "HuggingFaceTB/SmolLM2-135M-Instruct",
+          "recipient": "openai-community/gpt2",
+          "task": "ag_news",
+          "type": "gelu",
+          "donor_layer": 28,
+          "recipient_layer": 11
+        }
+      }
+    },
+    {
+      "turn": 11,
+      "assistant": "Autonomous Transfer Complete: HuggingFaceTB/SmolLM2-135M-Instruct -> openai-community/gpt2 on ag_news. Accuracy 57.5% -> 80.0% (Top-1: 0.0% -> 80.0%), WikiText-2 PPL \u0394=-0.180, 0 gradients, 0 recipient labels. Exported portable patch: /home/antigravity/ttl/results/patches/agent_ag_news_llama_to_gpt2.ttlpatch.npz (47.93 KB)."
+    }
+  ]
+}

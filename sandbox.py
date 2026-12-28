@@ -227,6 +227,33 @@ class TTLSandbox:
             h.remove()
         return float(np.median(stds))
 
+    def measure_final_residual_rms(self, texts: Sequence[str]) -> float:
+        """Measure median RMS sqrt(mean(x^2)) of the residual stream entering final RMSNorm (forward-only)."""
+        fam = self.arch_family
+        if fam == "gpt2":
+            norm_mod = self.model.transformer.ln_f
+        elif fam == "gpt_neox":
+            norm_mod = self.model.gpt_neox.final_layer_norm
+        else:
+            norm_mod = self.model.model.norm
+
+        rmss: List[float] = []
+
+        def hook_fn(_m, inputs, _out):
+            x = inputs[0].detach().cpu().numpy()[0, -1, :]
+            rmss.append(float(np.sqrt(np.mean(x ** 2) + 1e-8)))
+
+        h = norm_mod.register_forward_hook(hook_fn)
+        try:
+            with self._no_backprop_guard():
+                for text in texts:
+                    enc = self.tokenizer(text, return_tensors="pt").to(self.device)
+                    _ = self.model(**enc)
+                    self.stats.forward_passes += 1
+        finally:
+            h.remove()
+        return float(np.median(rmss))
+
     def find_quiet_mlp_units(
         self,
         neutral_texts: Sequence[str],
@@ -281,7 +308,7 @@ class TTLSandbox:
         return quiet_indices, impact[quiet_indices]
 
     # ------------------------------------------------------------------
-    # Primitive 2: Unified Model-Agnostic Atomic MLP KV Patcher
+    # Primitive 2: Unified Model-Agnostic Atomic MLP KV Patchers
     # ------------------------------------------------------------------
     def apply_mlp_kv_patch(
         self,
@@ -321,7 +348,7 @@ class TTLSandbox:
                     mlp.dense_4h_to_h.weight[:, j].copy_(v_t)
                     weights_touched += k_t.numel() + 1 + v_t.numel()
                 else:
-                    raise NotImplementedError(f"MLP KV patch not implemented for arch={fam}")
+                    raise NotImplementedError(f"Use apply_swiglu_kv_patch for arch={fam}")
 
         if fam == "gpt2":
             pnames = [
@@ -340,6 +367,51 @@ class TTLSandbox:
             description=description,
             layer=layer,
             param_names=pnames,
+            weights_touched=weights_touched,
+        )
+        self.stats.edits.append(rec)
+        return rec
+
+    def apply_swiglu_kv_patch(
+        self,
+        layer: int,
+        unit_indices: Sequence[int],
+        gates: np.ndarray,   # (k, d) -> gate_proj.weight[j, :]
+        ups: np.ndarray,     # (k, d) -> up_proj.weight[j, :]
+        downs: np.ndarray,   # (k, d) -> down_proj.weight[:, j]
+        description: str = "SwiGLU bias-free KV patch",
+    ) -> EditRecord:
+        """
+        Directly write k bias-free multiplicative key-value rules into selected
+        Llama / SmolLM2 / Qwen2.5 / Gemma SwiGLU MLP neurons:
+            gate_proj.weight[j, :] = gates[i]
+            up_proj.weight[j, :]   = ups[i]
+            down_proj.weight[:, j] = downs[i]
+        Zero biases needed, zero extra modules, zero runtime overhead, zero gradients.
+        """
+        assert self.arch_family == "llama", f"apply_swiglu_kv_patch expects SwiGLU arch, got {self.arch_family}"
+        mlp = self.get_mlp_module(layer)
+        weights_touched = 0
+
+        with self._no_backprop_guard():
+            for i, j in enumerate(unit_indices):
+                j = int(j)
+                g_t = torch.tensor(gates[i], dtype=mlp.gate_proj.weight.dtype, device=self.device)
+                u_t = torch.tensor(ups[i], dtype=mlp.up_proj.weight.dtype, device=self.device)
+                d_t = torch.tensor(downs[i], dtype=mlp.down_proj.weight.dtype, device=self.device)
+                mlp.gate_proj.weight[j, :].copy_(g_t)
+                mlp.up_proj.weight[j, :].copy_(u_t)
+                mlp.down_proj.weight[:, j].copy_(d_t)
+                weights_touched += g_t.numel() + u_t.numel() + d_t.numel()
+
+        rec = EditRecord(
+            description=description,
+            layer=layer,
+            param_names=[
+                f"model.layers.{layer}.mlp.gate_proj.weight",
+                f"model.layers.{layer}.mlp.up_proj.weight",
+                f"model.layers.{layer}.mlp.down_proj.weight",
+            ],
             weights_touched=weights_touched,
         )
         self.stats.edits.append(rec)
