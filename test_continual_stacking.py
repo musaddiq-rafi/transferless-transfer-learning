@@ -55,7 +55,10 @@ def load_and_apply_ttl_patch(sb: TTLSandbox, path: str, description: str = "Load
     layer = int(d["layer"][0])
     units = d["unit_indices"].tolist()
     meta = json.loads(str(d["meta_json"][0]))
-    rec = sb.apply_mlp_kv_patch(layer, units, d["keys"], d["biases"], d["values"], description=description)
+    if "gates" in d.files:
+        rec = sb.apply_swiglu_kv_patch(layer, units, d["gates"], d["ups"], d["downs"], description=description)
+    else:
+        rec = sb.apply_mlp_kv_patch(layer, units, d["keys"], d["biases"], d["values"], description=description)
     return {"layer": layer, "units": units, "weights_touched": rec.weights_touched, "meta": meta}
 
 
@@ -193,7 +196,7 @@ def main():
         target_mode_logit=10.5, target_cls_logit=7.0,
     )
 
-    patch_dir = "/home/antigravity/ttl/results/patches"
+    patch_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "patches")
     p_sst2 = f"{patch_dir}/smollm2_to_gpt2_sst2.ttlpatch.npz"
     p_ag = f"{patch_dir}/smollm2_to_gpt2_agnews.ttlpatch.npz"
     sz_sst2 = save_ttl_patch(p_sst2, rec_layer, units_sst2, k_s, b_s, v_s, {"task": "sst2", "donor": "SmolLM2-135M", "recipient": "gpt2"})
@@ -266,7 +269,7 @@ def main():
     print("=" * 114)
 
     wall_s = round(time.time() - t0, 1)
-    out_path = "/home/antigravity/ttl/results/test_continual_stacking_results.json"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "test_continual_stacking_results.json")
     payload = {
         "experiment": "Test E — Continual Multi-Task Stacking (SST-2 + AG-News) & Patch Algebra vs Sequential Rank-8 LoRA",
         "timestamp_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

@@ -309,7 +309,7 @@ def main():
     hellaswag_items = load_hellaswag_sample(n=100, seed=42)
     print("Loaded 100 official HellaSwag validation items, 25 factual completions, 20 Python snippets, 20 adversarial colon prompts.\n")
 
-    out_path = "/home/antigravity/ttl/results/capability_preservation_results.json"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "capability_preservation_results.json")
     if os.path.exists(out_path):
         with open(out_path, "r") as f:
             payload = json.load(f)

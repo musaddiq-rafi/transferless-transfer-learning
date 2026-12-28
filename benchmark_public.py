@@ -326,7 +326,7 @@ def main():
     wt_neu_calib = data["wikitext"]["neutral_calib"]
     wt_val_ppl = data["wikitext"]["val_ppl"]
 
-    donor_layer = 27
+    donor_layer = 27  # fixed in advance: Smoke Test B's best layer by unsupervised R^2 on generic sentences
     H_A_wt = donor.collect_mlp_inputs(wt_anchors, [donor_layer], position="last")[donor_layer]
 
     # Precompute base WikiText-2 PPL, neutral activations, and quiet neurons for both recipients
@@ -343,7 +343,7 @@ def main():
         }
         print(f"Base {key:<8} | Official WikiText-2 Val PPL = {base_ppl:.3f} | Quiet units L{rec_l}: {quiet_9[:5].tolist()}...")
 
-    out_path = "/home/antigravity/ttl/results/benchmark_public_results.json"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "benchmark_public_results.json")
     if os.path.exists(out_path):
         with open(out_path, "r") as f:
             all_results = json.load(f)

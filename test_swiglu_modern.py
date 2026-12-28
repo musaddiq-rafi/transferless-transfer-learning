@@ -393,7 +393,7 @@ def main():
     args = parser.parse_args()
 
     data = load_public_benchmarks()
-    out_path = "/home/antigravity/ttl/results/test_swiglu_modern_results.json"
+    out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "test_swiglu_modern_results.json")
     if os.path.exists(out_path):
         with open(out_path, "r") as f:
             payload = json.load(f)
