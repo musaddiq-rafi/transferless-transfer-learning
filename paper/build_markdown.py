@@ -59,10 +59,12 @@ def flatten_float(m: re.Match) -> str:
 
 
 HEADERS = {
-    " & \\multicolumn{2}{c}{SST-2} & \\multicolumn{2}{c}{AG-News} \\\\\n\nMethod & GPT-2 & Pythia-160M & GPT-2 & Pythia-160M":
+    " & \\multicolumn{2}{c}{SST-2 ($n=800$)} & \\multicolumn{2}{c}{AG-News ($n=1000$)} \\\\\n\nMethod & GPT-2 & Pythia-160M & GPT-2 & Pythia-160M":
         "Method & SST-2, GPT-2 & SST-2, Pythia-160M & AG-News, GPT-2 & AG-News, Pythia-160M",
-    " & AG-News & HellaSwag & Facts & \\multicolumn{2}{c}{Perplexity} & \\multicolumn{3}{c}{Colon-ended prompts} \\\\\n\nModel & (\\%) & (\\%) & (\\%) & Code & WikiText-2 & KL & Agree (\\%) & False trig.":
-        "Model & AG-News (\\%) & HellaSwag (\\%) & Facts (\\%) & Code perplexity & WikiText-2 perplexity & Colon KL & Colon agree (\\%) & Colon false trig.",
+    " & \\multicolumn{4}{c}{AG-News ($n=1000$)} & \\multicolumn{4}{c}{SST-2 ($n=800$)} \\\\\n\nMethod & Acc (\\%) & $\\Delta$PPL & Adv KL & Agree (\\%) & Acc (\\%) & $\\Delta$PPL & Adv KL & Agree (\\%)":
+        "Method & AG-N Acc (\\%) & AG-N $\\Delta$PPL & AG-N KL & AG-N Agree (\\%) & SST-2 Acc (\\%) & SST-2 $\\Delta$PPL & SST-2 KL & SST-2 Agree (\\%)",
+    " & Canon. & \\multicolumn{2}{c}{Unseen paraphrases (6)} & \\multicolumn{2}{c}{Perplexity} & \\multicolumn{3}{c}{Colon-ended prompts} \\\\\n\nModel / Gate & T1 (\\%) & K-way (\\%) & T1 (Col / NoCol) & Code & WT2 & KL & Agree (\\%) & FT":
+        "Model / Gate & Canon. T1 (\\%) & Unseen K-way (\\%) & Unseen T1 (Col / NoCol) & Code PPL & WT2 PPL & Colon KL & Agree (\\%) & FT",
     " & No & No runtime & Same & Across & No recipient & Stack and \\\\\nApproach & gradients & hooks & shape & architectures & labels & remove":
         "Approach & No gradients & No runtime hooks & Same shape & Across architectures & No recipient labels & Stack and remove",
 }

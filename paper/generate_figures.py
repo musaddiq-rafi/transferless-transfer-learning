@@ -256,29 +256,156 @@ def fig_stacking():
 
 
 def fig_swiglu():
-    sw = load_json("test_swiglu_modern_results.json")["directions"]
-    names, colors = ["Base", "Random\ncontrol", "TTL", "Same-model\noracle"], [BASE, RANDOM, TTL, ORACLE]
-    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.1), sharey=True)
-    for ax, key, n, title in [(axes[0], "qwen2smol", 200, "(a) Qwen2.5-0.5B → SmolLM2-135M"), (axes[1], "smol2qwen", 120, "(b) SmolLM2-135M → Qwen2.5-0.5B")]:
-        d = sw[key]
-        evals = [d["recipient_base"]] + [d[k]["eval"] for k in ("random_control", "ttl_cross_arch", "ttl_same_model_oracle")]
-        ax.set_ylim(0, 105)
-        for off, metric, hatch in [(-0.2, "acc_kway", None), (0.2, "acc_top1", "////")]:
-            vals = [e[metric] for e in evals]
-            err = [ci95(v, n) for v in vals]
-            bars = ax.bar(np.arange(4) + off, vals, 0.38, color=colors if hatch is None else "white", hatch=hatch,
-                          yerr=err, error_kw={"lw": 0.7, "capsize": 1.5}, **EDGE)
-            label_bars(ax, bars, offsets=err, size=6.5)
-        ax.set_xticks(range(4), names)
-        ax.tick_params(axis="x", length=0)
-        ax.set_title(title)
+    sw = load_json("robustness_swiglu_results.json")["directions"]
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.2), sharey=True)
+    specs = [
+        (axes[0], "qwen2smol", "(a) Qwen2.5-0.5B → SmolLM2-135M (n=600, 8 draws)",
+         [("Base", "base", BASE), ("Prior\nrem.", "base_prior_corrected", BASE),
+          ("Rand.", "random_control", RANDOM), ("TTL\n(orig.)", "ttl_original_scaling", TTL_ALT),
+          ("TTL\n(cal.)", "ttl_calibrated_top1", TTL), ("Oracle", "same_model_oracle", ORACLE)]),
+        (axes[1], "smol2qwen", "(b) SmolLM2-135M → Qwen2.5-0.5B (n=400, 8 draws)",
+         [("Base", "base", BASE), ("Prior\nrem.", "base_prior_corrected", BASE),
+          ("Rand.", "random_control", RANDOM), ("TTL\n(cal.)", "ttl_calibrated_top1", TTL),
+          ("TTL\n(disj.)", "ttl_disjoint", TTL_ALT), ("Oracle", "same_model_oracle", ORACLE)]),
+    ]
+    for ax, key, title, items in specs:
+        summ = sw[key]["summary"]
+        ax.set_ylim(0, 106)
+        xs = np.arange(len(items))
+        kw = [summ[k]["kway_mean"] for _, k, _ in items]
+        kw_sd = [summ[k]["kway_sd"] for _, k, _ in items]
+        t1 = [summ[k]["top1_mean"] for _, k, _ in items]
+        t1_sd = [summ[k]["top1_sd"] for _, k, _ in items]
+        cols = [c for _, _, c in items]
+        b1 = ax.bar(xs - 0.19, kw, 0.36, color=cols, yerr=kw_sd, error_kw={"lw": 0.7, "capsize": 1.3}, **EDGE)
+        b2 = ax.bar(xs + 0.19, t1, 0.36, color="white", hatch="////", yerr=t1_sd, error_kw={"lw": 0.7, "capsize": 1.3}, **EDGE)
+        label_bars(ax, b1, "{:.0f}", offsets=kw_sd, size=5.8)
+        label_bars(ax, b2, "{:.0f}", offsets=t1_sd, size=5.8)
+        ax.axhline(25, color=INK, lw=0.7, ls=":")
+        ax.set_xticks(xs, [lbl for lbl, _, _ in items])
+        ax.tick_params(axis="x", length=0, labelsize=6.6)
+        ax.set_title(title, fontsize=7.8)
     axes[0].set_ylabel("AG-News accuracy (%)")
-    fig.legend([plt.Rectangle((0, 0), 1, 1, fc=BASE, **EDGE), plt.Rectangle((0, 0), 1, 1, fc="white", hatch="////", **EDGE)],
-               ["4-way (best of the class tokens)", "Top-1 over the full vocabulary"], loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.11))
-    fig.tight_layout(w_pad=1.0, pad=0.3)
+    fig.legend([plt.Rectangle((0, 0), 1, 1, fc=TTL, **EDGE), plt.Rectangle((0, 0), 1, 1, fc="white", hatch="////", **EDGE)],
+               ["4-way accuracy (mean ± sd)", "Full-vocab Top-1 accuracy (mean ± sd)"],
+               loc="lower center", ncol=2, bbox_to_anchor=(0.5, -0.10))
+    fig.tight_layout(w_pad=0.9, pad=0.3)
     save_fig(fig, "fig4_modern_swiglu_bidirectional")
 
 
+def fig_pareto_and_hooks():
+    res = load_json("tuned_lora_and_hooks_results.json")
+    lora_ag = res["lora_pareto_gpt2"]["tasks"]["ag_news"]["configs"]
+    hooks = res["runtime_hooks_vs_folded"]
+    cap = load_json("capability_preservation_results.json")["results"]
+
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.2), gridspec_kw={"width_ratios": [1.1, 1.1, 1.05]})
+
+    # (a) AG-News Pareto: Accuracy vs WikiText-2 dPPL
+    ax = axes[0]
+    mlp_keys = ["lora_mlp_lr1e-4_ep3", "lora_mlp_lr1e-4_ep8", "lora_mlp_lr3e-4_ep3", "lora_mlp_lr3e-4_ep5", "lora_mlp_untuned_ep8"]
+    kl_keys = ["lora_kl_lr3e-4_ep5_lam1.0", "lora_kl_lr3e-4_ep8_lam2.0"]
+    att_k = "lora_attn_lr3e-4_ep5"
+
+    ax.plot([lora_ag[k]["wt2_ppl_delta_mean"] for k in mlp_keys], [lora_ag[k]["kway_mean"] for k in mlp_keys],
+            "-o", color=LORA, ms=4, lw=1.2, label="Tuned LoRA (MLP)")
+    ax.scatter([lora_ag[att_k]["wt2_ppl_delta_mean"]], [lora_ag[att_k]["kway_mean"]],
+               marker="^", s=34, color="#D97706", edgecolors=INK, lw=0.6, zorder=4, label="Tuned LoRA (Attn)")
+    ax.scatter([lora_ag[k]["wt2_ppl_delta_mean"] for k in kl_keys], [lora_ag[k]["kway_mean"] for k in kl_keys],
+               marker="s", s=34, color="#7C3AED", edgecolors=INK, lw=0.6, zorder=5, label="Neutral-KL LoRA")
+    ax.scatter([-0.22], [85.5], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6, label="TTL (0-grad, 0-label)")
+    ax.axvline(0, color=RANDOM, lw=0.7, ls="--")
+    ax.set(xlabel="WikiText-2 $\\Delta$PPL (lower better)", ylabel="AG-News accuracy (%)",
+           title="(a) Pareto: Accuracy vs. PPL", xlim=(-0.6, 4.2), ylim=(71, 88.5))
+    ax.grid(color="#EBEBEB", lw=0.5)
+
+    # (b) AG-News Pareto: Accuracy vs Adversarial Colon KL
+    ax = axes[1]
+    ax.plot([lora_ag[k]["adv_kl_mean"] for k in mlp_keys], [lora_ag[k]["kway_mean"] for k in mlp_keys],
+            "-o", color=LORA, ms=4, lw=1.2)
+    ax.scatter([lora_ag[att_k]["adv_kl_mean"]], [lora_ag[att_k]["kway_mean"]],
+               marker="^", s=34, color="#D97706", edgecolors=INK, lw=0.6, zorder=4)
+    ax.scatter([lora_ag[k]["adv_kl_mean"] for k in kl_keys], [lora_ag[k]["kway_mean"] for k in kl_keys],
+               marker="s", s=34, color="#7C3AED", edgecolors=INK, lw=0.6, zorder=5)
+    ttl_adv_kl = cap["ttl_cross_arch_hardened_gate"]["adversarial_colon"]["mean_kl"]
+    ax.scatter([ttl_adv_kl], [85.5], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6)
+    ax.set(xlabel="Adversarial colon KL (lower better)", title="(b) Pareto: Accuracy vs. Drift",
+           xlim=(-0.015, 0.35), ylim=(71, 88.5))
+    ax.grid(color="#EBEBEB", lw=0.5)
+
+    # (c) Runtime Activation Hooks vs Permanent Weight-Folded TTL (8 draws)
+    ax = axes[2]
+    pairs = [("GPT-2\nSST-2", "gpt2", "sst2"), ("Pythia\nSST-2", "pythia", "sst2"),
+             ("GPT-2\nAG-N", "gpt2", "ag_news"), ("Pythia\nAG-N", "pythia", "ag_news")]
+    xs = np.arange(len(pairs))
+    hk_v = [hooks[r][t]["runtime_hook_linear"]["kway_mean"] for _, r, t in pairs]
+    fd_v = [hooks[r][t]["ttl_weight_folded"]["kway_mean"] for _, r, t in pairs]
+    b1 = ax.bar(xs - 0.21, hk_v, 0.36, color=TTL_ALT, **EDGE, label="Runtime hook")
+    b2 = ax.bar(xs + 0.21, fd_v, 0.36, color=TTL, **EDGE, label="TTL folded (no hooks)")
+    label_bars(ax, b1, "{:.0f}", size=5.8)
+    label_bars(ax, b2, "{:.0f}", size=5.8)
+    ax.set_xticks(xs, [p[0] for p in pairs])
+    ax.tick_params(axis="x", length=0, labelsize=6.5)
+    ax.set(ylim=(55, 96), title="(c) Hook vs. weight-folded")
+    ax.legend(loc="lower right", fontsize=6.0, frameon=True, facecolor="white", framealpha=0.9, edgecolor="none")
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=4, bbox_to_anchor=(0.45, -0.10), handlelength=1.4, columnspacing=1.1)
+    fig.tight_layout(w_pad=0.9, pad=0.3)
+    save_fig(fig, "fig6_pareto_and_hooks")
+
+
+def fig_extended_and_stacking():
+    ext = load_json("extended_benchmarks_and_scaling_results.json")
+    fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.2), gridspec_kw={"width_ratios": [1.35, 0.9, 1.1]})
+
+    # (a) Extended multi-class benchmarks (5 draws, GPT-2)
+    ax = axes[0]
+    g = ext["extended_benchmarks"]["gpt2"]
+    tasks = [("TREC-6\n(K=6)", "trec6"), ("Emotion-6\n(K=6)", "emotion6"), ("DBPedia-14\n(K=14)", "dbpedia14")]
+    methods = [("Prior rem.", "base_prior_corrected", BASE), ("Random", "random_control", RANDOM),
+               ("TTL", "ttl", TTL), ("TTL disj.", "ttl_disjoint", TTL_ALT), ("Donor", "donor_probe", ORACLE)]
+    xs = np.arange(len(tasks))
+    w = 0.16
+    for mi, (mlbl, mkey, col) in enumerate(methods):
+        vals = [g[tk]["summary"][mkey]["kway_mean"] for _, tk in tasks]
+        sds = [g[tk]["summary"][mkey]["kway_sd"] for _, tk in tasks]
+        offs = xs + (mi - 2) * w
+        ax.bar(offs, vals, w, color=col, yerr=sds, error_kw={"lw": 0.6, "capsize": 1.0}, **EDGE, label=mlbl)
+    ax.set_xticks(xs, [t[0] for t in tasks])
+    ax.tick_params(axis="x", length=0, labelsize=6.8)
+    ax.set(ylim=(0, 102), ylabel="Accuracy (%)", title="(a) Extended tasks (GPT-2, 5 draws)")
+    ax.legend(loc="upper left", ncol=2, fontsize=6.0, handlelength=1.0, columnspacing=0.8)
+
+    # (b) Anchor efficiency curve
+    ax = axes[1]
+    ac = ext["anchor_efficiency_agnews_gpt2"]
+    ns_pt = [int(k) for k in ac if "prose_plus_task" in ac[k]]
+    ns_po = [int(k) for k in ac if "prose_only" in ac[k]]
+    ax.plot(ns_pt, [ac[str(n)]["prose_plus_task"]["kway"] for n in ns_pt], "-o", color=TTL, ms=3.5, lw=1.3, label="Prose + task")
+    ax.plot(ns_po, [ac[str(n)]["prose_only"]["kway"] for n in ns_po], "--s", color=TTL_ALT, ms=3.5, lw=1.3, label="Prose only")
+    ax.set(xlabel="Prose anchors $N$", ylim=(48, 92), title="(b) Anchor efficiency")
+    ax.grid(color="#EBEBEB", lw=0.5)
+    ax.legend(loc="lower right", fontsize=6.3)
+
+    # (c) 4-Skill simultaneous stacking in one GPT-2 checkpoint (40 quiet units)
+    ax = axes[2]
+    st = ext["four_skill_stacking_gpt2"]
+    order = ["0_base", "1_sst2", "2_plus_agnews", "3_plus_trec6", "4_plus_emotion6", "5_remove_ag_and_trec"]
+    xlbl = ["Base", "+SST2", "+AG", "+TREC", "+Emo", "−AG,TR"]
+    for tkey, tlbl, col, mk in [("sst2", "SST-2", TTL, "o"), ("ag_news", "AG-N", "#0D9488", "s"),
+                                ("trec6", "TREC", "#D97706", "^"), ("emotion6", "Emo", LORA, "d")]:
+        ax.plot(range(len(order)), [st[o]["accs"][tkey] for o in order], "-", marker=mk, ms=3.4, lw=1.2, color=col, label=tlbl)
+    ax.set_xticks(range(len(order)), xlbl, rotation=30, ha="right", rotation_mode="anchor", fontsize=6.4)
+    ax.set(ylim=(10, 108), title="(c) 4-skill stacking (40 units)")
+    ax.grid(axis="y", color="#EBEBEB", lw=0.5)
+    ax.legend(loc="upper left", ncol=2, fontsize=5.8, handlelength=1.1, columnspacing=0.6)
+
+    fig.tight_layout(w_pad=0.8, pad=0.3)
+    save_fig(fig, "fig7_extended_and_stacking")
+
+
 if __name__ == "__main__":
-    for draw in (fig_overview, fig_mechanism, fig_public, fig_preservation, fig_stacking, fig_swiglu, fig_robustness):
+    for draw in (fig_overview, fig_mechanism, fig_public, fig_preservation, fig_stacking,
+                 fig_swiglu, fig_robustness, fig_pareto_and_hooks, fig_extended_and_stacking):
         draw()

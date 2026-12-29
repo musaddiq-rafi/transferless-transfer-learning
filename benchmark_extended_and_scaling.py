@@ -137,25 +137,34 @@ def main() -> None:
     anchors_120 = pub_data["wikitext"]["anchors"]
 
     cand_layers = [20, 24, 27, 28]
-    print("[Donor] Caching SmolLM2-135M-Instruct states for TREC-6, Emotion-6, DBPedia-14, SST-2, AG-News, and 200 anchors...", flush=True)
-    donor = TTLSandbox(DONOR)
-    A_anchors_120 = last_token_states(donor, anchors_120, cand_layers)
-    A_anchors_200 = last_token_states(donor, anchors_200, [DONOR_LAYER])[DONOR_LAYER]
-    A_ext = {}
-    for tname, sp in ext_tasks.items():
-        A_ext[tname] = {
-            "draws": [last_token_states(donor, [sp["fmt"](t) for t in x], cand_layers) for x, _ in sp["draws"]],
-            "test": last_token_states(donor, [sp["fmt"](t) for t in sp["test_x"]], [DONOR_LAYER])[DONOR_LAYER],
-        }
-    A_pub = {}
-    for tname in ("sst2", "ag_news"):
-        td = pub_data[tname]
-        A_pub[tname] = {
-            "calib": last_token_states(donor, [td["fmt"](t) for t in td["calib_x"]], cand_layers),
-            "test": last_token_states(donor, [td["fmt"](t) for t in td["test_x"]], [DONOR_LAYER])[DONOR_LAYER],
-        }
-    del donor
-    print(f"  Donor states cached ({time.time() - t0:.0f}s)", flush=True)
+    import pickle
+    d_cache = "/tmp/ttl_ext_donor_cache.pkl"
+    if os.path.exists(d_cache):
+        with open(d_cache, "rb") as f:
+            A_anchors_120, A_anchors_200, A_ext, A_pub = pickle.load(f)
+        print(f"[Donor] Loaded cached SmolLM2 states from {d_cache}", flush=True)
+    else:
+        print("[Donor] Caching SmolLM2-135M-Instruct states for TREC-6, Emotion-6, DBPedia-14, SST-2, AG-News, and 200 anchors...", flush=True)
+        donor = TTLSandbox(DONOR)
+        A_anchors_120 = last_token_states(donor, anchors_120, cand_layers)
+        A_anchors_200 = last_token_states(donor, anchors_200, [DONOR_LAYER])[DONOR_LAYER]
+        A_ext = {}
+        for tname, sp in ext_tasks.items():
+            A_ext[tname] = {
+                "draws": [last_token_states(donor, [sp["fmt"](t) for t in x], cand_layers) for x, _ in sp["draws"]],
+                "test": last_token_states(donor, [sp["fmt"](t) for t in sp["test_x"]], [DONOR_LAYER])[DONOR_LAYER],
+            }
+        A_pub = {}
+        for tname in ("sst2", "ag_news"):
+            td = pub_data[tname]
+            A_pub[tname] = {
+                "calib": last_token_states(donor, [td["fmt"](t) for t in td["calib_x"]], cand_layers),
+                "test": last_token_states(donor, [td["fmt"](t) for t in td["test_x"]], [DONOR_LAYER])[DONOR_LAYER],
+            }
+        del donor
+        with open(d_cache, "wb") as f:
+            pickle.dump((A_anchors_120, A_anchors_200, A_ext, A_pub), f)
+        print(f"  Donor states cached & saved ({time.time() - t0:.0f}s)", flush=True)
 
     out_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "extended_benchmarks_and_scaling_results.json")
     payload = {
