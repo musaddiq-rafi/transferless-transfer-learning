@@ -177,6 +177,13 @@ Pluggable multi-provider tool-calling agent (`--provider gemini | openai | demo`
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
+# One-command reproduction of the primary SmolLM2 -> GPT-2 AG-News experiment (~2 min CPU):
+python reproduce_main.py
+
+# Isolated computational cost comparison (TTL vs. Tuned & Neutral-KL LoRA):
+python benchmark_cost.py
+
+# Full paper experiment suite:
 python smoke_test_a.py                                # Zero-gradient task edit vs. AdamW on GPT-2
 python smoke_test_b.py                                # Cross-architecture transplant: SmolLM2-135M -> GPT-2
 python smoke_test_c.py                                # 4-class 3-family transplant + LoRA + Instruct-Base diff
@@ -192,7 +199,7 @@ python check_capabilities.py --mode ttl               # 6-capability preservatio
 python test_swiglu_modern.py --dir qwen2smol          # Single-draw SwiGLU check: Qwen2.5-0.5B -> SmolLM2-135M
 python test_continual_stacking.py                     # Continual multi-task stacking vs Sequential Rank-8 LoRA
 python agent.py --provider demo --task ag_news        # Autonomous LLM Weight-Space Editor (supports gemini/openai/demo)
-python paper/generate_figures.py                      # Regenerate all 9 vector PDF + 300-DPI PNG figures
+python paper/generate_figures.py                      # Regenerate all 10 vector PDF + 300-DPI PNG figures
 python paper/build_markdown.py                        # Rebuild paper/paper.md from paper/main.tex
 ```
 

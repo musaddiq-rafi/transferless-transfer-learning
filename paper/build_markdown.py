@@ -71,27 +71,39 @@ HEADERS = {
 
 head, body = tex.split(r"\begin{abstract}")
 body = r"\section*{Abstract}" + body.replace(r"\end{abstract}", "")
-body, bibliography = body.split(r"\begin{thebibliography}{99}")
-entries = re.split(r"\\bibitem\[.*?\]\{\w+\}", bibliography.split(r"\end{thebibliography}")[0])[1:]
-body += r"\section*{References}\begin{itemize}" + "".join(r"\item " + e for e in entries) + r"\end{itemize}"
+body, bib_and_after = body.split(r"\begin{thebibliography}{99}")
+bib_text, after_bib = bib_and_after.split(r"\end{thebibliography}")
+after_bib = after_bib.replace(r"\end{document}", "")
+entries = re.split(r"\\bibitem\[.*?\]\{\w+\}", bib_text)[1:]
+body += r"\section*{References}\begin{itemize}" + "".join(r"\item " + e for e in entries) + r"\end{itemize}" + after_bib
 
 body = re.sub(r"\\(citet|citep)(?:\[([^\]]*)\]\[\])?\{([^}]+)\}", cite, body)
-body = re.sub(r"\\begin\{(figure|table)\}\[t\](.*?)\\end\{\1\}", flatten_float, body, flags=re.S)
+body = re.sub(r"\\begin\{(figure|table)\}\[[^\]]*\](.*?)\\end\{\1\}", flatten_float, body, flags=re.S)
 body = re.sub(r"\\ref\{([^}]+)\}", lambda m: refs[m[1]], body)
 body = re.sub(r"\\bm\{([A-Za-z])\}", r"\\mathbf{\1}", body).replace(r"\bm{", r"\boldsymbol{")
 body = body.replace("$+$", "+").replace("$-$", "−").replace(r"\cmark", "✓").replace(r"\xmark", "✗").replace(r">{\raggedright\arraybackslash}p{5.4cm}", "l")
 section = [0, 0]
+in_appendix = [False]
 
 
 def number_heading(m: re.Match) -> str:
+    if m[0] == r"\appendix":
+        in_appendix[0] = True
+        section[0], section[1] = 0, 0
+        return ""
     if m[1]:
         section[1] += 1
     else:
         section[0], section[1] = section[0] + 1, 0
-    return r"\%ssection{%s " % (m[1], "%d.%d" % tuple(section) if m[1] else "%d." % section[0])
+    if in_appendix[0]:
+        ltr = chr(ord("A") + section[0] - 1)
+        prefix = f"{ltr}.{section[1]}" if m[1] else f"Appendix {ltr}."
+    else:
+        prefix = "%d.%d" % tuple(section) if m[1] else "%d." % section[0]
+    return r"\%ssection{%s " % (m[1], prefix)
 
 
-body = re.sub(r"\\(sub|)section\{", number_heading, body)
+body = re.sub(r"\\appendix|\\(sub|)section\{", number_heading, body)
 
 out = subprocess.run(["pandoc", "-f", "latex", "-t", "gfm+tex_math_dollars", "--wrap=none", "--shift-heading-level-by=1"],
                      input=r"\begin{document}" + body + r"\end{document}", capture_output=True, text=True, encoding="utf-8", check=True).stdout
