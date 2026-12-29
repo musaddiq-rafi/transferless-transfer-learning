@@ -327,7 +327,7 @@ def fig_pareto_and_hooks():
                marker="^", s=34, color="#D97706", edgecolors=INK, lw=0.6, zorder=4)
     ax.scatter([lora_ag[k]["adv_kl_mean"] for k in kl_keys], [lora_ag[k]["kway_mean"] for k in kl_keys],
                marker="s", s=34, color="#7C3AED", edgecolors=INK, lw=0.6, zorder=5)
-    ttl_adv_kl = cap["ttl_cross_arch_hardened_gate"]["adversarial_colon"]["mean_kl"]
+    ttl_adv_kl = cap["ttl_cross_arch_std_gate"]["adversarial_colon"]["mean_kl"]
     ax.scatter([ttl_adv_kl], [85.5], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6)
     ax.set(xlabel="Adversarial colon KL (lower better)", title="(b) Pareto: Accuracy vs. Drift",
            xlim=(-0.015, 0.35), ylim=(71, 88.5))

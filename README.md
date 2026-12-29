@@ -112,26 +112,26 @@ Proves native weight editing on modern **bias-free SwiGLU + RMSNorm + GQA** arch
 | Direction & Method (Official `AG-News`, 8 Draws + `WikiText-2` Val PPL) | K-Way Acc | Top-1 | WikiText-2 PPL (Δ) | Rec Labels | % Weights |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`SmolLM2-135M-Instruct` ($d=576$, `L28`) → `Qwen2.5-0.5B` Base (494M, $d=896$, `n=400`, 5 units)** | | | | | |
-| Base `Qwen2.5-0.5B` (vocab 151,936) | 56.5% | 0.0% | 26.59 *(+0.00)* | 0 | 0.00000% |
-| Base, label bias removed (no edit) | 70.2 ± 0.9% | 0.0% | 26.59 *(+0.00)* | 0 | 0.00000% |
-| Random 4-Class Control (5 bias-free SwiGLU units) | 27.9 ± 8.0% | 26.8 ± 8.1% | 26.59 *(−0.001)* | 0 | 0.00272% |
-| **TTL Cross-Arch (`SmolLM2 → Qwen2.5`, 5 units)** | **84.4 ± 1.6%** | **83.9 ± 1.4%** | **26.59 *(−0.0014)*** | **0** | **0.00272%** |
-| TTL, disjoint alignment prompts | 83.5 ± 1.9% | 83.1 ± 1.6% | 26.59 *(−0.0014)* | 0 | 0.00272% |
-| Same-Model Oracle (`Qwen2.5-0.5B`, 5 units) | 81.4 ± 1.6% | 81.2 ± 1.7% | 26.59 *(−0.0014)* | 80 | 0.00272% |
-| Donor Probe (`SmolLM2` `L28`) | 83.2 ± 1.0% | — | — | — | — |
+| Base `Qwen2.5-0.5B` (vocab 151,936) | 59.2% | 0.0% | 29.96 *(+0.00)* | 0 | 0.00000% |
+| Base, label bias removed (no edit) | 70.2 ± 1.0% | 0.0% | 29.96 *(+0.00)* | 0 | 0.00000% |
+| Random 4-Class Control (5 bias-free SwiGLU units) | 27.9 ± 5.4% | 27.4 ± 5.7% | 29.96 *(−0.001)* | 0 | 0.00272% |
+| **TTL Cross-Arch (`SmolLM2 → Qwen2.5`, 5 units)** | **84.4 ± 1.6%** | **83.9 ± 1.4%** | **29.96 *(−0.0014)*** | **0** | **0.00272%** |
+| TTL, disjoint alignment prompts | 83.5 ± 1.2% | 83.1 ± 1.1% | 29.96 *(−0.0014)* | 0 | 0.00272% |
+| Same-Model Oracle (`Qwen2.5-0.5B`, 5 units) | 81.4 ± 2.8% | 80.9 ± 2.6% | 29.96 *(−0.0014)* | 80 | 0.00272% |
+| Donor Probe (`SmolLM2` `L28`) | 83.2 ± 1.6% | — | — | — | — |
 | **`Qwen2.5-0.5B` ($d=896$, `L21`) → `SmolLM2-135M` Base ($d=576$, `n=600`, 5 units)** | | | | | |
-| Base `SmolLM2-135M` | 62.7% | 0.0% | 39.43 *(+0.00)* | 0 | 0.00000% |
-| Base, label bias removed (no edit) | 64.4 ± 1.0% | 0.0% | 39.43 *(+0.00)* | 0 | 0.00000% |
-| Random 4-Class Control (5 bias-free SwiGLU units) | 22.9 ± 3.9% | 2.1 ± 2.8% | 39.42 *(−0.011)* | 0 | 0.00642% |
-| **TTL Cross-Arch (`Qwen2.5 → SmolLM2`, orig. K-way scaling)** | **84.7 ± 1.2%** | 45.7 ± 3.5% | **39.42 *(−0.0111)*** | **0** | **0.00642%** |
-| **TTL Cross-Arch (`Qwen2.5 → SmolLM2`, distractor-suppressed Top-1)** | 78.7 ± 3.6% | **71.9 ± 5.1%** | **39.42 *(−0.0113)*** | **0** | **0.00642%** |
-| Donor Probe (`Qwen2.5` `L21`) | 82.4 ± 1.2% | — | — | — | — |
+| Base `SmolLM2-135M` | 63.0% | 0.0% | 39.43 *(+0.00)* | 0 | 0.00000% |
+| Base, label bias removed (no edit) | 64.4 ± 0.7% | 0.0% | 39.43 *(+0.00)* | 0 | 0.00000% |
+| Random 4-Class Control (5 bias-free SwiGLU units) | 29.1 ± 8.6% | 25.3 ± 11.4% | 39.42 *(−0.011)* | 0 | 0.00642% |
+| **TTL Cross-Arch (`Qwen2.5 → SmolLM2`, orig. K-way scaling)** | **84.7 ± 1.2%** | 45.7 ± 3.8% | **39.42 *(−0.0111)*** | **0** | **0.00642%** |
+| **TTL Cross-Arch (`Qwen2.5 → SmolLM2`, distractor-suppressed Top-1)** | 78.7 ± 3.6% | **71.9 ± 17.0%** | **39.42 *(−0.0113)*** | **0** | **0.00642%** |
+| Donor Probe (`Qwen2.5` `L21`) | 82.4 ± 2.7% | — | — | — | — |
 
 ### Fair Tuned & Neutral-KL LoRA Pareto Sweep + Runtime Activation-Hook Fidelity (`tuned_lora_and_hooks.py`)
-1. **Weight-Folding Fidelity (8 Draws, `n=800` SST-2 / `n=1,000` AG-News):** Permanent weight-folded TTL matches online runtime activation-hook steering within **−0.55 to +0.16 pp** across all four benchmarks (`GPT-2` AG-News: Hook `86.1±0.5%` vs. TTL `85.5±0.7%`; `Pythia-160M` AG-News: Hook `85.3±0.8%` vs. TTL `85.1±0.8%`; `GPT-2` SST-2: Hook `75.5±3.6%` vs. TTL `75.6±3.7%`; `Pythia-160M` SST-2: Hook `69.3±3.9%` vs. TTL `69.2±4.4%`), requiring zero runtime hooks or inference wrappers.
+1. **Weight-Folding Fidelity (8 Draws, `n=800` SST-2 / `n=1,000` AG-News):** Permanent weight-folded TTL matches online runtime activation-hook steering within **−0.55 to +0.16 pp** in K-way accuracy across all four settings tested; the Top-1 gap reaches −1.84 pp on `GPT-2` AG-News (`GPT-2` AG-News: Hook `86.1±0.5%` vs. TTL `85.5±0.7%`; `Pythia-160M` AG-News: Hook `85.3±0.8%` vs. TTL `85.1±0.8%`; `GPT-2` SST-2: Hook `75.5±3.6%` vs. TTL `75.6±3.7%`; `Pythia-160M` SST-2: Hook `69.3±3.9%` vs. TTL `69.2±4.4%`), requiring zero runtime hooks or inference wrappers.
 2. **Tuned & Neutral-KL-Regularized LoRA Pareto (`GPT-2`, 3 Draws, same 16 WikiText-2 neutral passages as TTL):**
-   - **AG-News (`n=1,000`):** Best Neutral-KL LoRA (`lr=3e-4`, 8 ep, $\lambda=2.0$) reaches `85.5 ± 0.8%`, `ΔPPL = +0.49`, `AdvKL = 0.090`, `Agree = 78.3%` vs. TTL **`85.5 ± 0.7%`**, **`ΔPPL = −0.22`**, **`AdvKL = 0.024`** (`3.7×` lower), **`Agree = 95.0%`**.
-   - **SST-2 (`n=800`):** Best Neutral-KL LoRA reaches `74.0 ± 4.1%`, `ΔPPL = +1.21`, `AdvKL = 0.330`, `Agree = 76.7%` vs. TTL **`75.6 ± 3.7%`**, **`ΔPPL = +0.40`** (std) / **`−0.20`** (hard), **`AdvKL = 0.006`** (hard), **`Agree = 100.0%`**.
+   - **AG-News (`n=1,000`):** Best Neutral-KL LoRA (`lr=3e-4`, 8 ep, $\lambda=2.0$) reaches `85.5 ± 0.8%`, `ΔPPL = +0.49`, `AdvKL = 0.086`, `Agree = 78.3%` vs. TTL **`85.5 ± 0.7%`**, **`ΔPPL = −0.22`**, **`AdvKL = 0.026`** (`3.3×` lower), **`Agree = 95.0%`**.
+   - **SST-2 (`n=800`):** Best Neutral-KL LoRA reaches `74.0 ± 4.1%`, `ΔPPL = +1.21`, `AdvKL = 0.330`, `Agree = 76.7%` vs. TTL (std gate) `75.6 ± 3.7%`, `ΔPPL = +0.40`, `AdvKL = 1.440`, `Agree = 80.0%`. The hardened gate, which uses 10 extra unlabeled colon prompts that LoRA did not receive, gives `ΔPPL = −0.20`, `AdvKL = 0.006`, `Agree = 100.0%` at `77.0%` accuracy (single draw, `n=200`).
 
 ### Multi-Template Paraphrase-Robust Gate (`test_paraphrase_gate.py`)
 Training the context gate on 6 prompt templates (4 colon + 2 non-colon) and evaluating on 6 disjoint held-out unseen paraphrases (`1,200` evaluations/task):
@@ -143,15 +143,16 @@ Donor: `SmolLM2-135M-Instruct` → `GPT-2` & `Pythia-160M` (5 draws; `DBPedia-14
 
 | Task ($K$) & Recipient | Base | Prior-Removed | Random Ctrl | **TTL Cross-Arch** | Disjoint | Donor Probe | Oracle | ΔPPL |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`DBPedia-14` ($K=14$, 29u) · `GPT-2`** | 53.7% | 68.6 ± 0.9% | 13.7 ± 1.6% | **85.9 ± 0.6%** | 83.8 ± 1.2% | 76.5 ± 1.0% | 85.4 ± 1.2% | +0.61 |
-| **`DBPedia-14` ($K=14$, 29u) · `Pythia-160M`** | 48.1% | 68.2 ± 0.7% | 12.4 ± 3.9% | **81.7 ± 1.2%** | 79.8 ± 1.4% | 76.5 ± 1.0% | 83.3 ± 1.1% | +1.51 |
-| **`TREC-6` ($K=6$, 13u) · `GPT-2`** | 19.2% | 26.2 ± 0.9% | 17.5 ± 5.2% | **50.7 ± 3.8%** | 50.4 ± 4.1% | 46.7 ± 3.9% | 49.0 ± 1.1% | −0.10 |
-| **`TREC-6` ($K=6$, 13u) · `Pythia-160M`** | 20.6% | 29.6 ± 1.2% | 15.1 ± 5.0% | **52.4 ± 3.1%** | 50.2 ± 2.9% | 46.7 ± 3.9% | 51.2 ± 2.6% | +0.05 |
-| **`Emotion-6` ($K=6$, 13u) · `GPT-2`** | 39.2% | 47.1 ± 0.7% | 20.2 ± 5.4% | 43.3 ± 4.4% | 42.1 ± 3.9% | 42.3 ± 2.3% | 47.7 ± 2.0% | −0.19 |
-| **`Emotion-6` ($K=6$, 13u) · `Pythia-160M`** | 29.7% | 36.1 ± 1.2% | 21.8 ± 5.6% | 36.9 ± 3.0% | 36.1 ± 3.2% | 42.3 ± 2.3% | 45.2 ± 1.9% | +0.05 |
+| **`DBPedia-14` ($K=14$, 29u) · `GPT-2`** | 59.6% | 68.6 ± 0.3% | 13.7 ± 2.9% | **85.9 ± 0.6%** | 83.8 ± 1.4% | 76.5 ± 2.2% | 86.8 ± 0.9% | +0.61 |
+| **`DBPedia-14` ($K=14$, 29u) · `Pythia-160M`** | 55.1% | 68.2 ± 0.5% | 12.4 ± 4.5% | **81.7 ± 1.2%** | 79.8 ± 1.9% | 76.5 ± 2.2% | 83.9 ± 1.7% | +1.51 |
+| **`TREC-6` ($K=6$, 13u) · `GPT-2`** | 17.6% | 26.2 ± 0.4% | 17.5 ± 3.9% | **50.7 ± 3.8%** | 48.3 ± 2.4% | 58.0 ± 3.9% | 49.0 ± 4.9% | −0.10 |
+| **`TREC-6` ($K=6$, 13u) · `Pythia-160M`** | 23.6% | 29.6 ± 1.5% | 15.1 ± 2.1% | **52.4 ± 3.1%** | 49.3 ± 2.3% | 58.0 ± 3.9% | 51.2 ± 5.3% | +0.05 |
+| **`Emotion-6` ($K=6$, 13u) · `GPT-2`** | 25.8% | 47.1 ± 1.2% | 19.0 ± 3.4% | 43.3 ± 4.4% | 39.7 ± 3.3% | 42.3 ± 3.9% | 45.8 ± 3.6% | +0.25 |
+| **`Emotion-6` ($K=6$, 13u) · `Pythia-160M`** | 19.2% | 36.1 ± 0.8% | 18.6 ± 3.3% | 36.9 ± 3.0% | 34.5 ± 2.4% | 42.3 ± 3.9% | 37.2 ± 3.7% | +0.79 |
 
-- **Empirical Transfer Law:** Semantic, topical, and question-type tasks (`AG-News`, `DBPedia-14`, `TREC-6`) transfer cleanly across incompatible architectures (`+13.5` to `+24.5 pp` over label-bias removal, `+33.2` to `+72.2 pp` over random controls), whereas shallow affective tasks (`SST-2`, `Emotion-6`) are bounded by weak donor linear probes and recipient prior bias.
-- **4-Skill Simultaneous Stacking (`GPT-2`, 40 quiet units = `0.0494%` of weights):** Stacking `SST-2 + AG-News + TREC-6 + Emotion-6` simultaneously achieves `77.0% / 84.0% / 55.2% / 49.7%` with **≤ 0.2 pp max inter-task forgetting** (`ΔPPL = +0.58`), and selectively reverting `AG-News` and `TREC-6` leaves `SST-2` (`77.0%`) and `Emotion-6` (`50.0%`) completely intact (`ΔPPL = −0.15`).
+- **Empirical Transfer Law:** Semantic, topical, and question-type tasks (`AG-News`, `DBPedia-14`, `TREC-6`) beat label-bias removal and random controls across incompatible architectures (`+13.5` to `+24.5 pp` over label-bias removal, `+33.2` to `+72.2 pp` over random controls), whereas shallow affective tasks (`SST-2`, `Emotion-6`) are bounded by weak donor linear probes and recipient prior bias.
+- **Label Leakage Check:** Aligning on prompts the donor probe never saw lowers `DBPedia-14` accuracy by about 2 pp and `TREC-6` by 2–3 pp (within the draw-to-draw spread for `TREC-6`).
+- **4-Skill Simultaneous Stacking (`GPT-2`, 40 quiet units = `0.0494%` of weights):** Stacking `SST-2 + AG-News + TREC-6 + Emotion-6` simultaneously achieves `77.0% / 84.0% / 55.2% / 49.7%` with **≤ 0.2 pp max inter-task forgetting** (`ΔPPL = +0.58`), and selectively reverting `AG-News` and `TREC-6` leaves `SST-2` (`77.0%`) and `Emotion-6` (`50.0%`) completely intact (`ΔPPL = −0.15`). Each gate is fitted with the other tasks' unlabeled prompts as negatives.
 - **Anchor Efficiency (`AG-News`, `GPT-2`):** Prose-only alignment scales from `55.5%` (`N=10` anchors) to `78.0%` (`N=200`); prose+task alignment saturates at `84.0%` from `N=0` generic anchors.
 
 ### Test E — Continual Multi-Task Stacking & Portable `.ttlpatch` Algebra vs. Sequential LoRA
