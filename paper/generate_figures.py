@@ -405,7 +405,55 @@ def fig_extended_and_stacking():
     save_fig(fig, "fig7_extended_and_stacking")
 
 
+def fig_scaling_1b_7b():
+    sc = load_json("scale_1b_8b_results.json")["pairs"]
+    pair_specs = [
+        ("smol1.7b_to_qwen1.5b", "Smol 1.7B\n→ Qwen 1.5B"),
+        ("qwen1.5b_to_smol1.7b", "Qwen 1.5B\n→ Smol 1.7B"),
+        ("qwen3b_to_smol1.7b", "Qwen 3B\n→ Smol 1.7B"),
+        ("qwen7b_to_smol1.7b", "Qwen 7B\n→ Smol 1.7B"),
+        ("qwen1.5b_to_pythia1.4b", "Qwen 1.5B\n→ Pythia 1.4B"),
+    ]
+    methods = [
+        ("Prior rem.", "base_prior_corrected", BASE),
+        ("Random", "random_control", RANDOM),
+        ("TTL", "ttl", TTL),
+        ("TTL disj.", "ttl_disjoint", TTL_ALT),
+        ("Oracle", "same_model_oracle", ORACLE),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(WIDTH, 2.3), sharey=True)
+    xs = np.arange(len(pair_specs))
+    w = 0.155
+    for ax, tkey, title in [
+        (axes[0], "ag_news", "(a) AG-News (K=4, 8 draws, n=1000)"),
+        (axes[1], "dbpedia14", "(b) DBPedia-14 (K=14, 5 draws, n=700)"),
+    ]:
+        for mi, (mlbl, mkey, col) in enumerate(methods):
+            vals = [sc[pk]["tasks"][tkey]["summary"][mkey]["kway_mean"] for pk, _ in pair_specs]
+            sds = [sc[pk]["tasks"][tkey]["summary"][mkey]["kway_sd"] for pk, _ in pair_specs]
+            offs = xs + (mi - 2) * w
+            ax.bar(offs, vals, w, color=col, yerr=sds, error_kw={"lw": 0.6, "capsize": 1.0}, **EDGE, label=mlbl)
+        # Overlay TTL mean labels cleanly
+        ttl_v = [sc[pk]["tasks"][tkey]["summary"]["ttl"]["kway_mean"] for pk, _ in pair_specs]
+        ttl_sd = [sc[pk]["tasks"][tkey]["summary"]["ttl"]["kway_sd"] for pk, _ in pair_specs]
+        for x_i, v_i, sd_i in zip(xs, ttl_v, ttl_sd):
+            ax.text(x_i, v_i + sd_i + 1.5, f"{v_i:.1f}", ha="center", va="bottom", fontsize=5.8, color=TTL, fontweight="bold")
+        ax.axhline(25 if tkey == "ag_news" else 100 / 14, color=INK, lw=0.7, ls=":")
+        ax.set_xticks(xs, [lbl for _, lbl in pair_specs])
+        ax.tick_params(axis="x", length=0, labelsize=6.0)
+        ax.set(ylim=(0, 106), title=title)
+        ax.grid(axis="y", color="#EBEBEB", lw=0.5)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("Accuracy (%)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="lower center", ncol=5, bbox_to_anchor=(0.5, -0.09), handlelength=1.1, columnspacing=1.1)
+    fig.tight_layout(w_pad=0.7, pad=0.3)
+    save_fig(fig, "fig8_scaling_1b_7b")
+
+
 if __name__ == "__main__":
     for draw in (fig_overview, fig_mechanism, fig_public, fig_preservation, fig_stacking,
-                 fig_swiglu, fig_robustness, fig_pareto_and_hooks, fig_extended_and_stacking):
+                 fig_swiglu, fig_robustness, fig_pareto_and_hooks, fig_extended_and_stacking,
+                 fig_scaling_1b_7b):
         draw()
+

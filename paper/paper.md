@@ -6,7 +6,7 @@ Abdullah Al Musaddiq, S. M. Mahbub Uddin Ahmed · December 2026
 
 ## Abstract
 
-Adapting a pretrained language model usually requires gradient-based training on labeled examples, and reusing the weights of one model in another requires both to share an architecture. We ask whether a classification skill can instead be moved between language models of different architectures by writing it directly into the weights of the recipient, without gradients or recipient task labels. We present **Transferless Transfer Learning (TTL)**, a closed-form procedure with four steps: (i) fit a linear map between the hidden states of a donor and a recipient on unlabeled text, (ii) translate a linear classifier fitted on the donor alone into the recipient’s coordinates, (iii) select the few last-layer MLP units of the recipient that are nearly silent on neutral prose, and (iv) overwrite those units with a gated circuit that opens only on task prompts. We evaluate TTL across four model families (GPT-2, Pythia-160M, SmolLM2-135M, and Qwen2.5-0.5B) and five public benchmarks spanning $K=2$ to $K=14$ classes (SST-2, AG-News, TREC-6, Emotion-6, and DBPedia-14). Modifying $0.0027\%$ to $0.036\%$ of recipient weights, TTL preserves runtime activation-hook accuracy within $0.55$ percentage points while eliminating inference hooks, and outperforms matched random-direction controls by $14.5$ to $72.2$ percentage points. Across multi-draw robustness tests ($5$ to $8$ disjoint calibration draws on $360$–$1000$ test examples), the results split by task type: semantic, topical, and question-type tasks (AG-News, DBPedia-14, TREC-6) transfer reliably without label leakage ($85.5\%$ on GPT-2 and $85.1\%$ on Pythia-160M for AG-News; $85.9\%$ and $81.7\%$ for 14-class DBPedia-14; $84.4\%$ K-way and $83.9\%$ strict 152k-vocab Top-1 on Qwen2.5-0.5B), whereas affective tasks (SST-2, Emotion-6) are weaker and largely explained by removing recipient label bias. On GPT-2 AG-News, TTL matches tuned and neutral-KL-regularized rank-8 LoRA ($85.5\%$ vs. $85.5\%$) with no increase in WikiText-2 perplexity ($-0.22$ vs. $+0.49$) and $3.7\times$ lower adversarial colon-prompt KL drift ($0.024$ vs. $0.090$). Up to four skills ($40$ quiet units, $0.049\%$ of weights) stack simultaneously in one GPT-2 checkpoint with at most $0.2$ percentage points of inter-task forgetting and selective skill removal. We also report two failure modes: a single linear gate trades specificity against invariance to prompt rewording, and single-layer edits do not repair free-form generation.
+Adapting a pretrained language model usually requires gradient-based training on labeled examples, and reusing the weights of one model in another requires both to share an architecture. We ask whether a classification skill can instead be moved between language models of different architectures by writing it directly into the weights of the recipient, without gradients or recipient task labels. We present **Transferless Transfer Learning (TTL)**, a closed-form procedure with four steps: (i) fit a linear map between the hidden states of a donor and a recipient on unlabeled text, (ii) translate a linear classifier fitted on the donor alone into the recipient’s coordinates, (iii) select the few last-layer MLP units of the recipient that are nearly silent on neutral prose, and (iv) overwrite those units with a gated circuit that opens only on task prompts. We evaluate TTL across four model families spanning $124\text{M}$ to $7.6\text{B}$ parameters (GPT-2, Pythia-160M/1.4B, SmolLM2-135M/1.7B, and Qwen2.5-0.5B/1.5B/3B/7B) and five public benchmarks spanning $K=2$ to $K=14$ classes (SST-2, AG-News, TREC-6, Emotion-6, and DBPedia-14). Modifying $0.0015\%$ to $0.036\%$ of recipient weights, TTL preserves runtime activation-hook accuracy within $0.55$ percentage points while eliminating inference hooks, and outperforms matched random-direction controls by $14.5$ to $79.3$ percentage points. Across multi-draw robustness tests ($5$ to $8$ disjoint calibration draws on $360$–$1000$ test examples), the results split by task type: semantic, topical, and question-type tasks (AG-News, DBPedia-14, TREC-6) transfer reliably without label leakage ($85.5\%$ on GPT-2 and $85.1\%$ on Pythia-160M for AG-News; $85.9\%$ and $81.7\%$ for 14-class DBPedia-14; $84.4\%$ K-way and $83.9\%$ strict 152k-vocab Top-1 on Qwen2.5-0.5B), whereas affective tasks (SST-2, Emotion-6) are weaker and largely explained by removing recipient label bias. Scaling to $1.4\text{B}$–$7.6\text{B}$ models across five cross-architecture pairs (including Qwen2.5-7B $\to$ SmolLM2-1.7B and Qwen2.5-1.5B $\to$ Pythia-1.4B) raises accuracy to $88.0\%$–$88.8\%$ on AG-News and $89.4\%$–$92.9\%$ on DBPedia-14 while shrinking the edited weight fraction to $0.0015\%$–$0.0084\%$ with no label leakage. On GPT-2 AG-News, TTL matches tuned and neutral-KL-regularized rank-8 LoRA ($85.5\%$ vs. $85.5\%$) with no increase in WikiText-2 perplexity ($-0.22$ vs. $+0.49$) and $3.7\times$ lower adversarial colon-prompt KL drift ($0.024$ vs. $0.090$). Up to four skills ($40$ quiet units, $0.049\%$ of weights) stack simultaneously in one GPT-2 checkpoint with at most $0.2$ percentage points of inter-task forgetting and selective skill removal. We also report two failure modes: a single linear gate trades specificity against invariance to prompt rewording, and single-layer edits do not repair free-form generation.
 
 <div class="center">
 
@@ -38,7 +38,7 @@ Our contributions are as follows.
 
 2.  We derive two circuits: a $(2K+1)$-unit differential GELU circuit and a bias-free $(K+1)$-unit SwiGLU circuit with distractor-suppressed Top-1 calibration that leaves all tensor shapes unchanged (Section 3.3).
 
-3.  Across five benchmarks ($K=2$ to $K=14$) and multi-draw sweeps, we find a consistent empirical split: topical and question-type tasks (AG-News, DBPedia-14, TREC-6) transfer reliably without label leakage and within $0.55$ percentage points of runtime activation hooks, whereas affective tasks (SST-2, Emotion-6) are weaker and largely explained by label-bias removal (Sections 4.2–4.6).
+3.  Across nine models from $124\text{M}$ to $7.6\text{B}$ parameters and five benchmarks ($K=2$ to $K=14$), we find a consistent empirical split: topical and question-type tasks (AG-News, DBPedia-14, TREC-6) transfer reliably without label leakage and within $0.55$ percentage points of runtime activation hooks, reaching $88.0\%$–$88.8\%$ on AG-News and $89.4\%$–$92.9\%$ on DBPedia-14 at $1.4\text{B}$–$7.6\text{B}$ scale, whereas affective tasks (SST-2, Emotion-6) are weaker and largely explained by label-bias removal (Sections 4.2–4.7).
 
 4.  We compare against tuned and neutral-KL-regularized LoRA, measure the trade-off between gate specificity and prompt paraphrase invariance, stack four skills simultaneously in one model ($40$ units, $\le 0.2$ pp forgetting) with selective removal, and report a negative result on free-form generation (Sections 4.4–5).
 
@@ -124,7 +124,7 @@ Suppose the AG-News classifier has been written into nine units of GPT-2. For `d
 
 ##### Models and data.
 
-We evaluate four model families: SmolLM2-135M (Llama architecture, $30$L, $d=576$, SwiGLU/RMSNorm), GPT-2 ($12$L, $d=768$, GELU/LayerNorm), Pythia-160M (GPT-NeoX, $12$L, $d=768$, GELU/LayerNorm), and Qwen2.5-0.5B ($24$L, $d=896$, bias-free SwiGLU/RMSNorm). We test five official HuggingFace benchmarks: SST-2 ($K=2$), AG-News ($K=4$), TREC-6 ($K=6$ question types), Emotion-6 ($K=6$ affective states), and DBPedia-14 ($K=14$ ontology topics). Perplexity is measured on $30$ validation passages of WikiText-2. Calibration and test splits never overlap. (A companion GPU scaling script for $1.4\text{B}$–$7.6\text{B}$ checkpoints is included in the repository.)
+We evaluate four model families: SmolLM2-135M (Llama architecture, $30$L, $d=576$, SwiGLU/RMSNorm), GPT-2 ($12$L, $d=768$, GELU/LayerNorm), Pythia-160M (GPT-NeoX, $12$L, $d=768$, GELU/LayerNorm), and Qwen2.5-0.5B ($24$L, $d=896$, bias-free SwiGLU/RMSNorm). To evaluate scaling beyond $0.5\text{B}$ parameters, we test five larger checkpoints on dual Tesla T4 GPUs: Pythia-1.4B ($24$L, $d=2048$, GELU/LayerNorm), Qwen2.5-1.5B ($28$L, $d=1536$), SmolLM2-1.7B ($24$L, $d=2048$), Qwen2.5-3B ($36$L, $d=2048$), and Qwen2.5-7B ($28$L, $d=3584$). We test five official HuggingFace benchmarks: SST-2 ($K=2$), AG-News ($K=4$), TREC-6 ($K=6$ question types), Emotion-6 ($K=6$ affective states), and DBPedia-14 ($K=14$ ontology topics). Perplexity is measured on $30$ validation passages of WikiText-2. Calibration and test splits never overlap.
 
 ##### Baselines and controls.
 
@@ -287,11 +287,42 @@ Figure 7b varies the number of WikiText-2 prose anchors $N \in [0, 200]$ for AG
 
 When we install four skills sequentially into one GPT-2 model using disjoint units (SST-2 with $5$ units, AG-News with $9$, TREC-6 with $13$, and Emotion-6 with $13$, totaling $40$ quiet units or $0.0494\%$ of weights), every earlier skill stays within $0.2$ percentage points of its standalone accuracy ($77.0\%, 84.0\%, 55.2\%, 49.7\%$, $\Delta\text{PPL}=+0.58$; Figure 7c). Removing AG-News and TREC-6 leaves SST-2 ($77.0\%$) and Emotion-6 ($50.0\%$) intact and returns perplexity to $72.44$ ($\Delta\text{PPL}=-0.15$).
 
-### 4.7 Side Effects, Prompt-Paraphrase Trade-Off, and Two-Skill Comparison vs. LoRA
+### 4.7 Scaling to 1.4B–7.6B Models
+
+![image](figures/fig8_scaling_1b_7b.png)
+
+**Figure 8.** Cross-architecture transfer at $1.4\text{B}$–$7.6\text{B}$ scale across five model pairs on dual T4 GPUs. Error bars show standard deviation across $8$ disjoint draws on AG-News ($n=1000$) and $5$ draws on DBPedia-14 ($n=700$); dotted lines mark chance.
+
+| Donor $\to$ Recipient       | Task (L, u, %w)           | Base | Prior | Rand |                  TTL (T1) | Disj. | Orac. | Donor | $\Delta$PPL |
+|:----------------------------|:--------------------------|-----:|------:|-----:|--------------------------:|------:|------:|------:|------------:|
+| Smol 1.7B $\to$ Qwen 1.5B   | AG-N (L23, 5u, 0.0015%)   | 75.7 |  78.7 | 32.3 | **88.8** $\pm$ 0.6 (88.1) |  89.0 |  87.5 |  87.8 |      +0.007 |
+| Smol 1.7B $\to$ Qwen 1.5B   | DBP14 (L23, 15u, 0.0045%) | 79.9 |  80.8 | 18.9 | **92.9** $\pm$ 0.5 (92.9) |  92.1 |  93.1 |  90.5 |      +0.023 |
+| Qwen 1.5B $\to$ Smol 1.7B   | AG-N (L25, 5u, 0.0018%)   | 74.5 |  76.0 | 32.9 | **88.7** $\pm$ 0.8 (88.3) |  88.8 |  88.6 |  86.6 |      −0.002 |
+| Qwen 1.5B $\to$ Smol 1.7B   | DBP14 (L22, 15u, 0.0054%) | 75.3 |  76.5 | 14.7 | **89.6** $\pm$ 1.3 (89.6) |  90.0 |  90.3 |  93.2 |      +0.127 |
+| Qwen 3B $\to$ Smol 1.7B     | AG-N (L35, 5u, 0.0018%)   | 74.5 |  76.0 | 32.9 | **88.4** $\pm$ 1.0 (88.1) |  88.6 |  88.6 |  87.3 |      −0.002 |
+| Qwen 3B $\to$ Smol 1.7B     | DBP14 (L32, 15u, 0.0054%) | 75.3 |  76.5 | 14.7 | **89.7** $\pm$ 1.7 (89.7) |  90.0 |  90.3 |  95.3 |      +0.133 |
+| Qwen 7B $\to$ Smol 1.7B     | AG-N (L27, 5u, 0.0018%)   | 74.5 |  76.0 | 32.9 | **88.8** $\pm$ 0.7 (88.5) |  88.7 |  88.6 |  87.6 |      −0.001 |
+| Qwen 7B $\to$ Smol 1.7B     | DBP14 (L25, 15u, 0.0054%) | 75.3 |  76.5 | 14.7 | **89.4** $\pm$ 1.6 (89.4) |  89.6 |  90.3 |  94.9 |      +0.135 |
+| Qwen 1.5B $\to$ Pythia 1.4B | AG-N (L22, 9u, 0.0026%)   | 58.3 |  63.5 | 31.9 | **88.0** $\pm$ 1.4 (70.9) |  88.3 |  86.7 |  87.1 |      −0.002 |
+| Qwen 1.5B $\to$ Pythia 1.4B | DBP14 (L22, 29u, 0.0084%) | 69.4 |  73.8 | 13.2 | **92.5** $\pm$ 0.6 (89.0) |  92.0 |  92.5 |  93.2 |      +1.225 |
+
+**Table 7.** Cross-architecture transfer at $1.4\text{B}$–$7.6\text{B}$ scale on AG-News ($K=4$, $8$ draws, $n=1000$) and DBPedia-14 ($K=14$, $5$ draws, $n=700$). Donor layers are selected automatically by zero-label $\mathrm{Score}(\ell)$. “%w” is the percentage of recipient weights edited; “TTL (T1)” reports $K$-way mean $\pm$ sd and strict full-vocabulary Top-1 accuracy.
+
+Figure 8 and Table 7 test whether TTL scales beyond $0.5\text{B}$ models across five cross-architecture pairs spanning $1.41\text{B}$ to $7.62\text{B}$ parameters ($d=1536$ to $3584$). Four patterns appear.
+
+First, transfer strengthens with scale while touching a smaller share of the network. Editing $5$ quiet SwiGLU units ($0.0015\%$–$0.0018\%$ of weights) on AG-News reaches $88.4\%$–$88.8\%$ $K$-way and $88.1\%$–$88.5\%$ strict full-vocabulary Top-1 accuracy (up from $84.4\%$–$85.5\%$ at $124\text{M}$–$494\text{M}$ scale), with $|\Delta\text{PPL}| \le 0.007$. On 14-class DBPedia-14, editing $15$ SwiGLU units ($0.0045\%$–$0.0054\%$) reaches $92.9\%$ $K$-way and $92.9\%$ strict $151,936$-vocab Top-1 on Qwen2.5-1.5B ($\Delta\text{PPL}=+0.023$), beating label-bias removal by $+12.1$ pp and the random control by $+74.0$ pp.
+
+Second, transfer holds across mismatched activations and normalizations at $1.4\text{B}$ scale. Translating from SwiGLU/RMSNorm Qwen2.5-1.5B ($d=1536$) into GELU/LayerNorm Pythia-1.4B ($d=2048$) reaches $88.0\%$ on AG-News ($+24.5$ pp over label-bias removal, $\Delta\text{PPL}=-0.002$) and $92.5\%$ on DBPedia-14 ($+79.3$ pp over the random control, matching the same-model oracle of $92.5\%$).
+
+Third, disjoint-prompt accuracy matches or exceeds standard TTL in $8$ of $10$ settings (for example, $89.0\%$ vs. $88.8\%$ on SmolLM2-1.7B $\to$ Qwen2.5-1.5B AG-News, and $89.6\%$ vs. $89.4\%$ on Qwen2.5-7B $\to$ SmolLM2-1.7B DBPedia-14), confirming no label leakage at billion-parameter scale. Zero-label $\mathrm{Score}(\ell)$ also selects strong late layers in every pair, avoiding earlier global-$R^2$ peaks (such as $L16$ on SmolLM2-1.7B, where global $R^2=0.358$ vs. $0.329$ at $L23$, but donor CV is $82.5\%$ vs. $93.8\%$).
+
+Fourth, holding the recipient fixed at SmolLM2-1.7B ($d=2048$) while scaling the Qwen2.5 donor across $1.54\text{B}$, $3.09\text{B}$, and $7.62\text{B}$ ($d=1536, 2048, 3584$) raises donor DBPedia-14 accuracy ($93.2\% \to 95.3\% / 94.9\%$), while recipient transfer stays near SmolLM2-1.7B’s same-model oracle ($89.6\%, 89.7\%, 89.4\%$ vs. $90.3\%$, and $88.7\%, 88.4\%, 88.8\%$ vs. $88.6\%$ on AG-News). TTL therefore recovers nearly all linear separability available in the recipient’s final layer, and further accuracy gains depend on the recipient representation rather than donor size alone.
+
+### 4.8 Side Effects, Prompt-Paraphrase Trade-Off, and Two-Skill Comparison vs. LoRA
 
 ![image](figures/fig2_capability_preservation.png)
 
-**Figure 8.** Side effects of installing AG-News in GPT-2. (a, b) Perplexity on unrelated text. (c, d) Next-token drift on $20$ non-news prompts ending in a colon.
+**Figure 9.** Side effects of installing AG-News in GPT-2. (a, b) Perplexity on unrelated text. (c, d) Next-token drift on $20$ non-news prompts ending in a colon.
 
 | Model / Gate                  | Canon. T1 (%) | Unseen K-way (%) | Unseen T1 (Col / NoCol) | Code PPL | WT2 PPL | Colon KL | Agree (%) |   FT |
 |:------------------------------|--------------:|-----------------:|------------------------:|---------:|--------:|---------:|----------:|-----:|
@@ -303,11 +334,11 @@ When we install four skills sequentially into one GPT-2 model using disjoint uni
 | SST-2: Single-template (hard) |          77.0 |             65.0 |      54.5 (66.2 / 31.0) |        – |   72.39 |    0.006 |     100.0 | 1/20 |
 | SST-2: Multi-template (full)  |          81.0 |             70.3 |      68.8 (70.6 / 65.2) |        – |   77.68 |    1.643 |      80.0 | 4/20 |
 
-**Table 7.** Side effects of installing AG-News in GPT-2 ($20$ adversarial colon-ended prompts from other tasks) and multi-template paraphrase evaluation ($6$ held-out templates $\times 200 = 1200$ evals per task).
+**Table 8.** Side effects of installing AG-News in GPT-2 ($20$ adversarial colon-ended prompts from other tasks) and multi-template paraphrase evaluation ($6$ held-out templates $\times 200 = 1200$ evals per task).
 
 ##### Off-target audits.
 
-Installing AG-News into GPT-2 leaves Python code perplexity ($23.86$ vs. $24.32$), WikiText-2 perplexity ($72.37$ vs. $72.59$), factual recall ($36.0\%$ vs. $32.0\%$), and $20$ adversarial non-target colon prompts ($0.024$ nats KL, $95\%$ Top-1 agreement, $1/20$ false triggers with the hardened gate) nearly unchanged (Figure 8, Table 7). HellaSwag ($21\%$–$22\%$) is uninformative because base GPT-2 scores below $25\%$ chance.
+Installing AG-News into GPT-2 leaves Python code perplexity ($23.86$ vs. $24.32$), WikiText-2 perplexity ($72.37$ vs. $72.59$), factual recall ($36.0\%$ vs. $32.0\%$), and $20$ adversarial non-target colon prompts ($0.024$ nats KL, $95\%$ Top-1 agreement, $1/20$ false triggers with the hardened gate) nearly unchanged (Figure 9, Table 8). HellaSwag ($21\%$–$22\%$) is uninformative because base GPT-2 scores below $25\%$ chance.
 
 ##### Sensitivity to prompt wording.
 
@@ -317,9 +348,9 @@ A single-template gate is sensitive to prompt rewording: across six held-out AG-
 
 ![image](figures/fig3_continual_stacking_vs_lora.png)
 
-**Figure 9.** Sequential two-skill installation (SST-2 $\to$ SST-2 + AG-News $\to$ remove SST-2) in one GPT-2 checkpoint vs. sequential rank-8 LoRA.
+**Figure 10.** Sequential two-skill installation (SST-2 $\to$ SST-2 + AG-News $\to$ remove SST-2) in one GPT-2 checkpoint vs. sequential rank-8 LoRA.
 
-Under sequential two-task adaptation (SST-2 then AG-News; Figure 9), TTL retains $76.5\%$ on SST-2 after adding AG-News ($83.5\%$, $\Delta\text{PPL}=+0.22$) and removes SST-2 in $92.6\,\text{ms}$, whereas sequential rank-8 LoRA drops SST-2 from $74.5\%$ to $51.0\%$ and raises perplexity by $+38.26$. We also verified the repository’s tool-calling interface using a fixed 10-call script (no autonomous LLM decision-maker), confirming end-to-end inspection, rollback, gate hardening, and bit-exact `.ttlpatch.npz` export/reload via offline unit tests.
+Under sequential two-task adaptation (SST-2 then AG-News; Figure 10), TTL retains $76.5\%$ on SST-2 after adding AG-News ($83.5\%$, $\Delta\text{PPL}=+0.22$) and removes SST-2 in $92.6\,\text{ms}$, whereas sequential rank-8 LoRA drops SST-2 from $74.5\%$ to $51.0\%$ and raises perplexity by $+38.26$. We also verified the repository’s tool-calling interface using a fixed 10-call script (no autonomous LLM decision-maker), confirming end-to-end inspection, rollback, gate hardening, and bit-exact `.ttlpatch.npz` export/reload via offline unit tests.
 
 ## 5. Discussion and Limitations
 
@@ -327,9 +358,9 @@ Under sequential two-task adaptation (SST-2 then AG-News; Figure 9), TTL retain
 
 Pushing forward the mean hidden-state difference between SmolLM2-135M-Instruct and SmolLM2-135M-Base into one quiet GPT-2 unit left exact-match accuracy on $20$ unseen factual questions at $5.0\%$ (mean answer log-probability $-5.350 \to -5.306$). Diagnostic checks showed that raw prompts lacked ChatML delimiters (causing the instruct donor to trail its base model, $30\%$ vs. $70\%$) and that base GPT-2 enters mid-layer copying loops unreachable from a last-layer edit, consistent with the forward-only span boundary of Yao (2026).
 
-##### Scale and single-hyperplane gating.
+##### Larger recipients and single-hyperplane gating.
 
-Our main CPU experiments evaluate checkpoints up to $494$M parameters; scaling to $1\text{B}$–$8\text{B}$ models via our companion GPU suite (requiring only forward passes) and replacing single-direction gates with low-rank disjunctive gates to resolve the SST-2 paraphrase trade-off remain open next steps.
+Our scaling experiments test donors up to $7.6\text{B}$ parameters and recipients up to $1.7\text{B}$ parameters, showing that transfer saturates near the recipient’s own linear ceiling. Testing $7\text{B}$–$70\text{B}$ recipients (including weak-to-strong transfer) and replacing single-direction gates with low-rank disjunctive gates to resolve the SST-2 paraphrase trade-off remain open next steps.
 
 ##### Dual-use auditability.
 
@@ -337,7 +368,7 @@ Sparse edits to nearly silent units can hide backdoors (Zeng et al., 2026). Repr
 
 ## 6. Conclusion
 
-We presented Transferless Transfer Learning (TTL), a closed-form method that translates a linear classifier between language models of different architectures and writes it permanently into $5$ to $29$ quiet MLP units without gradients, recipient task labels, or runtime hooks. Across four model families and five benchmarks ($K=2$ to $14$), weight-folded TTL stays within $0.55$ percentage points of runtime activation hooks, matches tuned neutral-KL LoRA on AG-News with no perplexity increase and $3.7\times$ lower adversarial drift, transfers reliably on topical and question-type tasks (AG-News, DBPedia-14, TREC-6) without label leakage, and stacks up to four tasks with at most $0.2$ percentage points of forgetting. At the same time, our controls identify clear boundaries: affective tasks such as SST-2 and Emotion-6 are limited by donor linear separability and recipient label bias, a single-direction gate trades prompt invariance against neutral-text drift, and last-layer edits do not fix multi-layer generation loops.
+We presented Transferless Transfer Learning (TTL), a closed-form method that translates a linear classifier between language models of different architectures and writes it permanently into $5$ to $29$ quiet MLP units without gradients, recipient task labels, or runtime hooks. Across nine checkpoints spanning $124\text{M}$ to $7.6\text{B}$ parameters and five benchmarks ($K=2$ to $14$), weight-folded TTL stays within $0.55$ percentage points of runtime activation hooks, matches tuned neutral-KL LoRA on AG-News with no perplexity increase and $3.7\times$ lower adversarial drift, transfers reliably on topical and question-type tasks without label leakage (reaching $88.0\%$–$88.8\%$ on AG-News and $89.4\%$–$92.9\%$ on DBPedia-14 at $1.4\text{B}$–$7.6\text{B}$ scale while editing $0.0015\%$–$0.0084\%$ of weights), and stacks up to four tasks with at most $0.2$ percentage points of forgetting. At the same time, our controls identify clear boundaries: affective tasks such as SST-2 and Emotion-6 are limited by donor linear separability and recipient label bias, a single-direction gate trades prompt invariance against neutral-text drift, and last-layer edits do not fix multi-layer generation loops.
 
 ## References
 

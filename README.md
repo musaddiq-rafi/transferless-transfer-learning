@@ -196,7 +196,23 @@ python paper/generate_figures.py                      # Regenerate all 9 vector 
 python paper/build_markdown.py                        # Rebuild paper/paper.md from paper/main.tex
 ```
 
-For `1.4B–7.6B` GPU scaling (`SmolLM2-1.7B ↔ Qwen2.5-1.5B` and `Qwen2.5-7B-Instruct ↔ Llama-3.2-1B / SmolLM2-1.7B`), see [`notebooks/ttl_scale_1b_8b_colab.ipynb`](notebooks/ttl_scale_1b_8b_colab.ipynb) and [`kaggle_gpu/ttl_scale_gpu.py`](kaggle_gpu/ttl_scale_gpu.py).
+### Billion-Parameter GPU Scaling (`1.4B–7.6B`, Dual Tesla T4, `results/scale_1b_8b_results.json`)
+Five cross-architecture pairs evaluated across **8 disjoint draws on `AG-News` (`n=1,000`)** and **5 disjoint draws on `DBPedia-14` (`n=700`)** + `WikiText-2` validation PPL, with zero gradients, zero recipient labels, and automatic zero-label donor layer selection:
+
+| Pair (`Donor → Recipient`) | Task (`L`, Units, `% Weights`) | Base | Prior Rem. | Rand | **TTL (Top-1)** | Disjoint | Oracle | Donor | $\Delta$PPL |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `SmolLM2-1.7B` → `Qwen2.5-1.5B` | AG-News (`L23`, 5u, `0.0015%`) | 75.7 | 78.7 | 32.3 | **88.8 ± 0.6** (`88.1`) | 89.0 | 87.5 | 87.8 | `+0.007` |
+| `SmolLM2-1.7B` → `Qwen2.5-1.5B` | DBPedia-14 (`L23`, 15u, `0.0045%`) | 79.9 | 80.8 | 18.9 | **92.9 ± 0.5** (`92.9`) | 92.1 | 93.1 | 90.5 | `+0.023` |
+| `Qwen2.5-1.5B` → `SmolLM2-1.7B` | AG-News (`L25`, 5u, `0.0018%`) | 74.5 | 76.0 | 32.9 | **88.7 ± 0.8** (`88.3`) | 88.8 | 88.6 | 86.6 | `−0.002` |
+| `Qwen2.5-1.5B` → `SmolLM2-1.7B` | DBPedia-14 (`L22`, 15u, `0.0054%`) | 75.3 | 76.5 | 14.7 | **89.6 ± 1.3** (`89.6`) | 90.0 | 90.3 | 93.2 | `+0.127` |
+| `Qwen2.5-3B` → `SmolLM2-1.7B` | AG-News (`L35`, 5u, `0.0018%`) | 74.5 | 76.0 | 32.9 | **88.4 ± 1.0** (`88.1`) | 88.6 | 88.6 | 87.3 | `−0.002` |
+| `Qwen2.5-3B` → `SmolLM2-1.7B` | DBPedia-14 (`L32`, 15u, `0.0054%`) | 75.3 | 76.5 | 14.7 | **89.7 ± 1.7** (`89.7`) | 90.0 | 90.3 | 95.3 | `+0.133` |
+| `Qwen2.5-7B` → `SmolLM2-1.7B` | AG-News (`L27`, 5u, `0.0018%`) | 74.5 | 76.0 | 32.9 | **88.8 ± 0.7** (`88.5`) | 88.7 | 88.6 | 87.6 | `−0.001` |
+| `Qwen2.5-7B` → `SmolLM2-1.7B` | DBPedia-14 (`L25`, 15u, `0.0054%`) | 75.3 | 76.5 | 14.7 | **89.4 ± 1.6** (`89.4`) | 89.6 | 90.3 | 94.9 | `+0.135` |
+| `Qwen2.5-1.5B` → `Pythia-1.4B` | AG-News (`L22`, 9u, `0.0026%`) | 58.3 | 63.5 | 31.9 | **88.0 ± 1.4** (`70.9`) | 88.3 | 86.7 | 87.1 | `−0.002` |
+| `Qwen2.5-1.5B` → `Pythia-1.4B` | DBPedia-14 (`L22`, 29u, `0.0084%`) | 69.4 | 73.8 | 13.2 | **92.5 ± 0.6** (`89.0`) | 92.0 | 92.5 | 93.2 | `+1.225` |
+
+Reproducible GPU scripts: [`notebooks/ttl_scale_1b_8b_colab.ipynb`](notebooks/ttl_scale_1b_8b_colab.ipynb) and [`kaggle_gpu/ttl_scale_gpu.py`](kaggle_gpu/ttl_scale_gpu.py).
 
 ## Roadmap
 - [x] Strictly gradient-free sandbox (`sandbox.py`) supporting **4 LLM families**: GPT-2, GPT-NeoX (Pythia), Llama (SmolLM2), and Qwen2.5 (bias-free SwiGLU)
@@ -204,6 +220,6 @@ For `1.4B–7.6B` GPU scaling (`SmolLM2-1.7B ↔ Qwen2.5-1.5B` and `Qwen2.5-7B-I
 - [x] Multi-draw robustness (8 draws on GPT-2, Pythia, Qwen2.5, SmolLM2; 5 draws on extended multi-class benchmarks) & zero-label donor layer selection
 - [x] Fair Tuned & Neutral-KL LoRA Pareto sweep + Runtime activation-hook equivalence + Multi-template paraphrase gate
 - [x] 6-Capability Preservation, 4-Skill Simultaneous Stacking (`≤0.2 pp` forgetting), & Portable `.ttlpatch.npz` Algebra
-- [x] 13-page camera-ready LaTeX paper (`paper/main.tex`, `paper/TTL_Paper.pdf`, 9 vector figures, 0 warnings)
-- [ ] Complete `1.4B–7.6B` GPU scaling run on Kaggle T4 (`kaggle_gpu/ttl_scale_gpu.py`) and fold results into the final preprint revision
+- [x] `1.4B–7.6B` GPU scaling suite (`SmolLM2-1.7B`, `Qwen2.5-1.5B/3B/7B`, `Pythia-1.4B`) on dual Tesla T4 GPUs
+- [x] Camera-ready LaTeX paper (`paper/main.tex`, `paper/TTL_Paper.pdf`, 10 vector figures, zero em-dashes)
 
