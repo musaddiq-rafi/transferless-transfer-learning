@@ -1,0 +1,649 @@
+{
+  "experiment": "Multi-template paraphrase-robust gate calibration",
+  "base_wikitext2_ppl": 72.59,
+  "tasks": {
+    "ag_news": {
+      "base_canonical_kway": 64.0,
+      "base_unseen_mean_kway": 51.7,
+      "regimes": {
+        "single_template_std": {
+          "canonical": {
+            "kway": 84.0,
+            "top1": 83.5,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 64.0,
+            "top1": 19.2,
+            "gate_open_pct": 50.2
+          },
+          "unseen_colon_mean": {
+            "kway": 66.1,
+            "top1": 28.4
+          },
+          "unseen_nocolon_mean": {
+            "kway": 59.8,
+            "top1": 1.0
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 84.0,
+              "top1": 83.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_item_cat": {
+              "kway": 82.5,
+              "top1": 82.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_top": {
+              "kway": 81.5,
+              "top1": 30.5,
+              "gate_open_pct": 97.0
+            },
+            "unseen_brief_dom": {
+              "kway": 55.5,
+              "top1": 0.5,
+              "gate_open_pct": 12.0
+            },
+            "unseen_press_desk": {
+              "kway": 45.0,
+              "top1": 0.0,
+              "gate_open_pct": 1.5
+            },
+            "unseen_nocolon_is": {
+              "kway": 67.0,
+              "top1": 2.0,
+              "gate_open_pct": 91.0
+            },
+            "unseen_nocolon_q": {
+              "kway": 52.5,
+              "top1": 0.0,
+              "gate_open_pct": 0.0
+            }
+          },
+          "wt2_ppl": 72.37,
+          "wt2_ppl_delta": -0.22,
+          "adv_kl": 0.0258,
+          "adv_agree": 95.0,
+          "adv_false_trig_pct": 10.0,
+          "adv_false_trig_count": 2
+        },
+        "single_template_hard": {
+          "canonical": {
+            "kway": 84.0,
+            "top1": 82.5,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 59.7,
+            "top1": 17.7,
+            "gate_open_pct": 36.2
+          },
+          "unseen_colon_mean": {
+            "kway": 64.1,
+            "top1": 26.5
+          },
+          "unseen_nocolon_mean": {
+            "kway": 50.8,
+            "top1": 0.0
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 84.0,
+              "top1": 82.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_item_cat": {
+              "kway": 82.5,
+              "top1": 82.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_top": {
+              "kway": 75.5,
+              "top1": 23.0,
+              "gate_open_pct": 78.0
+            },
+            "unseen_brief_dom": {
+              "kway": 53.0,
+              "top1": 0.5,
+              "gate_open_pct": 1.0
+            },
+            "unseen_press_desk": {
+              "kway": 45.5,
+              "top1": 0.0,
+              "gate_open_pct": 0.0
+            },
+            "unseen_nocolon_is": {
+              "kway": 49.0,
+              "top1": 0.0,
+              "gate_open_pct": 38.5
+            },
+            "unseen_nocolon_q": {
+              "kway": 52.5,
+              "top1": 0.0,
+              "gate_open_pct": 0.0
+            }
+          },
+          "wt2_ppl": 72.37,
+          "wt2_ppl_delta": -0.22,
+          "adv_kl": 0.0235,
+          "adv_agree": 95.0,
+          "adv_false_trig_pct": 5.0,
+          "adv_false_trig_count": 1
+        },
+        "multi_template_gate_only": {
+          "canonical": {
+            "kway": 84.0,
+            "top1": 84.0,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 75.4,
+            "top1": 39.8,
+            "gate_open_pct": 82.5
+          },
+          "unseen_colon_mean": {
+            "kway": 82.4,
+            "top1": 51.8
+          },
+          "unseen_nocolon_mean": {
+            "kway": 61.5,
+            "top1": 16.0
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 84.0,
+              "top1": 84.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_item_cat": {
+              "kway": 83.0,
+              "top1": 83.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_top": {
+              "kway": 86.0,
+              "top1": 74.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_brief_dom": {
+              "kway": 76.5,
+              "top1": 32.5,
+              "gate_open_pct": 96.0
+            },
+            "unseen_press_desk": {
+              "kway": 84.0,
+              "top1": 17.5,
+              "gate_open_pct": 89.5
+            },
+            "unseen_nocolon_is": {
+              "kway": 64.0,
+              "top1": 21.0,
+              "gate_open_pct": 93.5
+            },
+            "unseen_nocolon_q": {
+              "kway": 59.0,
+              "top1": 11.0,
+              "gate_open_pct": 16.0
+            }
+          },
+          "wt2_ppl": 72.37,
+          "wt2_ppl_delta": -0.22,
+          "adv_kl": 0.1204,
+          "adv_agree": 90.0,
+          "adv_false_trig_pct": 25.0,
+          "adv_false_trig_count": 5
+        },
+        "multi_template_align_gate": {
+          "canonical": {
+            "kway": 84.5,
+            "top1": 84.5,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 72.2,
+            "top1": 39.1,
+            "gate_open_pct": 82.5
+          },
+          "unseen_colon_mean": {
+            "kway": 80.5,
+            "top1": 50.6
+          },
+          "unseen_nocolon_mean": {
+            "kway": 55.8,
+            "top1": 16.0
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 84.5,
+              "top1": 84.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_item_cat": {
+              "kway": 83.5,
+              "top1": 83.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_top": {
+              "kway": 82.0,
+              "top1": 73.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_brief_dom": {
+              "kway": 76.5,
+              "top1": 31.5,
+              "gate_open_pct": 96.0
+            },
+            "unseen_press_desk": {
+              "kway": 80.0,
+              "top1": 14.0,
+              "gate_open_pct": 89.5
+            },
+            "unseen_nocolon_is": {
+              "kway": 53.5,
+              "top1": 23.5,
+              "gate_open_pct": 93.5
+            },
+            "unseen_nocolon_q": {
+              "kway": 58.0,
+              "top1": 8.5,
+              "gate_open_pct": 16.0
+            }
+          },
+          "wt2_ppl": 72.37,
+          "wt2_ppl_delta": -0.22,
+          "adv_kl": 0.1289,
+          "adv_agree": 90.0,
+          "adv_false_trig_pct": 25.0,
+          "adv_false_trig_count": 5
+        },
+        "multi_template_full": {
+          "canonical": {
+            "kway": 84.5,
+            "top1": 84.5,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 74.9,
+            "top1": 40.2,
+            "gate_open_pct": 82.5
+          },
+          "unseen_colon_mean": {
+            "kway": 83.2,
+            "top1": 51.0
+          },
+          "unseen_nocolon_mean": {
+            "kway": 58.2,
+            "top1": 18.8
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 84.5,
+              "top1": 84.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_item_cat": {
+              "kway": 84.0,
+              "top1": 84.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_top": {
+              "kway": 86.5,
+              "top1": 73.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_brief_dom": {
+              "kway": 78.0,
+              "top1": 30.5,
+              "gate_open_pct": 96.0
+            },
+            "unseen_press_desk": {
+              "kway": 84.5,
+              "top1": 16.0,
+              "gate_open_pct": 89.5
+            },
+            "unseen_nocolon_is": {
+              "kway": 57.5,
+              "top1": 26.5,
+              "gate_open_pct": 93.5
+            },
+            "unseen_nocolon_q": {
+              "kway": 59.0,
+              "top1": 11.0,
+              "gate_open_pct": 16.0
+            }
+          },
+          "wt2_ppl": 72.37,
+          "wt2_ppl_delta": -0.22,
+          "adv_kl": 0.1591,
+          "adv_agree": 90.0,
+          "adv_false_trig_pct": 25.0,
+          "adv_false_trig_count": 5
+        }
+      }
+    },
+    "sst2": {
+      "base_canonical_kway": 59.0,
+      "base_unseen_mean_kway": 58.3,
+      "regimes": {
+        "single_template_std": {
+          "canonical": {
+            "kway": 76.5,
+            "top1": 76.5,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 67.3,
+            "top1": 60.6,
+            "gate_open_pct": 94.8
+          },
+          "unseen_colon_mean": {
+            "kway": 71.0,
+            "top1": 67.8
+          },
+          "unseen_nocolon_mean": {
+            "kway": 60.0,
+            "top1": 46.2
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 76.5,
+              "top1": 76.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_film_sent": {
+              "kway": 79.0,
+              "top1": 79.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_op": {
+              "kway": 70.0,
+              "top1": 59.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_line_mood": {
+              "kway": 77.0,
+              "top1": 75.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_blurb_rat": {
+              "kway": 58.0,
+              "top1": 58.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_is": {
+              "kway": 68.5,
+              "top1": 41.0,
+              "gate_open_pct": 68.5
+            },
+            "unseen_nocolon_ov": {
+              "kway": 51.5,
+              "top1": 51.5,
+              "gate_open_pct": 100.0
+            }
+          },
+          "wt2_ppl": 72.99,
+          "wt2_ppl_delta": 0.4,
+          "adv_kl": 1.4401,
+          "adv_agree": 80.0,
+          "adv_false_trig_pct": 25.0,
+          "adv_false_trig_count": 5
+        },
+        "single_template_hard": {
+          "canonical": {
+            "kway": 77.0,
+            "top1": 77.0,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 65.0,
+            "top1": 54.5,
+            "gate_open_pct": 86.2
+          },
+          "unseen_colon_mean": {
+            "kway": 71.0,
+            "top1": 66.2
+          },
+          "unseen_nocolon_mean": {
+            "kway": 53.0,
+            "top1": 31.0
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 77.0,
+              "top1": 77.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_film_sent": {
+              "kway": 79.0,
+              "top1": 79.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_op": {
+              "kway": 70.5,
+              "top1": 53.5,
+              "gate_open_pct": 97.5
+            },
+            "unseen_line_mood": {
+              "kway": 76.5,
+              "top1": 74.5,
+              "gate_open_pct": 99.5
+            },
+            "unseen_blurb_rat": {
+              "kway": 58.0,
+              "top1": 58.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_is": {
+              "kway": 54.5,
+              "top1": 11.0,
+              "gate_open_pct": 20.0
+            },
+            "unseen_nocolon_ov": {
+              "kway": 51.5,
+              "top1": 51.0,
+              "gate_open_pct": 100.0
+            }
+          },
+          "wt2_ppl": 72.39,
+          "wt2_ppl_delta": -0.2,
+          "adv_kl": 0.0058,
+          "adv_agree": 100.0,
+          "adv_false_trig_pct": 5.0,
+          "adv_false_trig_count": 1
+        },
+        "multi_template_gate_only": {
+          "canonical": {
+            "kway": 72.5,
+            "top1": 72.5,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 62.2,
+            "top1": 61.0,
+            "gate_open_pct": 100.0
+          },
+          "unseen_colon_mean": {
+            "kway": 67.8,
+            "top1": 65.9
+          },
+          "unseen_nocolon_mean": {
+            "kway": 51.2,
+            "top1": 51.2
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 72.5,
+              "top1": 72.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_film_sent": {
+              "kway": 72.5,
+              "top1": 72.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_op": {
+              "kway": 74.0,
+              "top1": 67.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_line_mood": {
+              "kway": 74.5,
+              "top1": 74.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_blurb_rat": {
+              "kway": 50.0,
+              "top1": 50.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_is": {
+              "kway": 52.5,
+              "top1": 52.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_ov": {
+              "kway": 50.0,
+              "top1": 50.0,
+              "gate_open_pct": 100.0
+            }
+          },
+          "wt2_ppl": 76.74,
+          "wt2_ppl_delta": 4.14,
+          "adv_kl": 0.9117,
+          "adv_agree": 90.0,
+          "adv_false_trig_pct": 20.0,
+          "adv_false_trig_count": 4
+        },
+        "multi_template_align_gate": {
+          "canonical": {
+            "kway": 80.0,
+            "top1": 80.0,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 68.9,
+            "top1": 68.0,
+            "gate_open_pct": 100.0
+          },
+          "unseen_colon_mean": {
+            "kway": 73.2,
+            "top1": 71.9
+          },
+          "unseen_nocolon_mean": {
+            "kway": 60.2,
+            "top1": 60.2
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 80.0,
+              "top1": 80.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_film_sent": {
+              "kway": 75.5,
+              "top1": 75.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_op": {
+              "kway": 68.0,
+              "top1": 63.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_line_mood": {
+              "kway": 76.0,
+              "top1": 75.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_blurb_rat": {
+              "kway": 73.5,
+              "top1": 73.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_is": {
+              "kway": 68.0,
+              "top1": 68.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_ov": {
+              "kway": 52.5,
+              "top1": 52.5,
+              "gate_open_pct": 100.0
+            }
+          },
+          "wt2_ppl": 80.22,
+          "wt2_ppl_delta": 7.63,
+          "adv_kl": 1.9544,
+          "adv_agree": 85.0,
+          "adv_false_trig_pct": 20.0,
+          "adv_false_trig_count": 4
+        },
+        "multi_template_full": {
+          "canonical": {
+            "kway": 81.0,
+            "top1": 81.0,
+            "gate_open_pct": 100.0
+          },
+          "unseen_all_mean": {
+            "kway": 70.3,
+            "top1": 68.8,
+            "gate_open_pct": 100.0
+          },
+          "unseen_colon_mean": {
+            "kway": 72.9,
+            "top1": 70.6
+          },
+          "unseen_nocolon_mean": {
+            "kway": 65.2,
+            "top1": 65.2
+          },
+          "per_template": {
+            "canonical": {
+              "kway": 81.0,
+              "top1": 81.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_film_sent": {
+              "kway": 78.0,
+              "top1": 78.0,
+              "gate_open_pct": 100.0
+            },
+            "unseen_text_op": {
+              "kway": 79.5,
+              "top1": 71.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_line_mood": {
+              "kway": 81.5,
+              "top1": 80.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_blurb_rat": {
+              "kway": 52.5,
+              "top1": 52.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_is": {
+              "kway": 80.5,
+              "top1": 80.5,
+              "gate_open_pct": 100.0
+            },
+            "unseen_nocolon_ov": {
+              "kway": 50.0,
+              "top1": 50.0,
+              "gate_open_pct": 100.0
+            }
+          },
+          "wt2_ppl": 77.68,
+          "wt2_ppl_delta": 5.09,
+          "adv_kl": 1.6429,
+          "adv_agree": 80.0,
+          "adv_false_trig_pct": 20.0,
+          "adv_false_trig_count": 4
+        }
+      }
+    }
+  },
+  "wall_time_s": 334.2
+}

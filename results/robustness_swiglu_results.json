@@ -1,0 +1,414 @@
+{
+  "experiment": "8-Draw Bidirectional SwiGLU Robustness & Top-1 Calibration",
+  "directions": {
+    "qwen2smol": {
+      "donor": "Qwen/Qwen2.5-0.5B",
+      "recipient": "HuggingFaceTB/SmolLM2-135M",
+      "selected_donor_layer": 21,
+      "n_test": 600,
+      "n_draws": 8,
+      "base_wikitext2_ppl": 39.431,
+      "draw0_ppl_delta_orig": -0.0111,
+      "draw0_ppl_delta_calibrated": -0.0113,
+      "layer_selection_draw0": {
+        "16": {
+          "global_unsup_r2": 0.4483,
+          "donor_cv_acc": 75.0,
+          "task_subspace_cos": 0.9022,
+          "joint_zero_label_score": 0.6766,
+          "ttl_kway": 74.5,
+          "ttl_top1": 74.5
+        },
+        "19": {
+          "global_unsup_r2": 0.4195,
+          "donor_cv_acc": 70.0,
+          "task_subspace_cos": 0.9014,
+          "joint_zero_label_score": 0.631,
+          "ttl_kway": 75.8,
+          "ttl_top1": 75.8
+        },
+        "21": {
+          "global_unsup_r2": 0.3642,
+          "donor_cv_acc": 91.2,
+          "task_subspace_cos": 0.9667,
+          "joint_zero_label_score": 0.8816,
+          "ttl_kway": 77.5,
+          "ttl_top1": 77.5
+        },
+        "23": {
+          "global_unsup_r2": 0.4024,
+          "donor_cv_acc": 88.8,
+          "task_subspace_cos": 0.9638,
+          "joint_zero_label_score": 0.8559,
+          "ttl_kway": 77.7,
+          "ttl_top1": 77.7
+        }
+      },
+      "summary": {
+        "base": {
+          "kway_mean": 63.0,
+          "kway_sd": 0.0,
+          "top1_mean": 0.0,
+          "top1_sd": 0.0
+        },
+        "base_prior_corrected": {
+          "kway_mean": 64.4,
+          "kway_sd": 0.7,
+          "top1_mean": 0.0,
+          "top1_sd": 0.0
+        },
+        "random_control": {
+          "kway_mean": 29.1,
+          "kway_sd": 8.6,
+          "top1_mean": 25.3,
+          "top1_sd": 11.4
+        },
+        "ttl_original_scaling": {
+          "kway_mean": 84.7,
+          "kway_sd": 1.2,
+          "top1_mean": 45.7,
+          "top1_sd": 3.8
+        },
+        "ttl_calibrated_top1": {
+          "kway_mean": 78.7,
+          "kway_sd": 3.6,
+          "top1_mean": 71.9,
+          "top1_sd": 17.0
+        },
+        "ttl_disjoint": {
+          "kway_mean": 77.5,
+          "kway_sd": 3.5,
+          "top1_mean": 71.1,
+          "top1_sd": 15.5
+        },
+        "ttl_prose_only": {
+          "kway_mean": 74.5,
+          "kway_sd": 5.5,
+          "top1_mean": 67.3,
+          "top1_sd": 16.8
+        },
+        "same_model_oracle": {
+          "kway_mean": 77.7,
+          "kway_sd": 3.5,
+          "top1_mean": 71.0,
+          "top1_sd": 16.0
+        },
+        "donor_probe": {
+          "kway_mean": 82.4,
+          "kway_sd": 2.7,
+          "top1_mean": 82.4,
+          "top1_sd": 2.7
+        }
+      },
+      "per_draw": {
+        "base": [
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.0,
+            "top1": 0.0
+          }
+        ],
+        "base_prior_corrected": [
+          {
+            "kway": 64.7,
+            "top1": 0.0
+          },
+          {
+            "kway": 64.2,
+            "top1": 0.0
+          },
+          {
+            "kway": 64.3,
+            "top1": 0.0
+          },
+          {
+            "kway": 64.5,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.8,
+            "top1": 0.0
+          },
+          {
+            "kway": 63.3,
+            "top1": 0.0
+          },
+          {
+            "kway": 65.8,
+            "top1": 0.0
+          },
+          {
+            "kway": 64.8,
+            "top1": 0.0
+          }
+        ],
+        "random_control": [
+          {
+            "kway": 40.8,
+            "top1": 40.8
+          },
+          {
+            "kway": 37.0,
+            "top1": 37.0
+          },
+          {
+            "kway": 19.8,
+            "top1": 19.3
+          },
+          {
+            "kway": 22.5,
+            "top1": 22.5
+          },
+          {
+            "kway": 30.2,
+            "top1": 30.2
+          },
+          {
+            "kway": 17.3,
+            "top1": 17.3
+          },
+          {
+            "kway": 29.2,
+            "top1": 29.2
+          },
+          {
+            "kway": 35.8,
+            "top1": 5.8
+          }
+        ],
+        "ttl_original_scaling": [
+          {
+            "kway": 83.5,
+            "top1": 45.3
+          },
+          {
+            "kway": 86.3,
+            "top1": 49.7
+          },
+          {
+            "kway": 83.2,
+            "top1": 40.2
+          },
+          {
+            "kway": 84.3,
+            "top1": 43.2
+          },
+          {
+            "kway": 85.2,
+            "top1": 44.3
+          },
+          {
+            "kway": 85.8,
+            "top1": 49.0
+          },
+          {
+            "kway": 85.5,
+            "top1": 51.0
+          },
+          {
+            "kway": 83.8,
+            "top1": 42.8
+          }
+        ],
+        "ttl_calibrated_top1": [
+          {
+            "kway": 77.5,
+            "top1": 77.5
+          },
+          {
+            "kway": 81.3,
+            "top1": 81.3
+          },
+          {
+            "kway": 76.0,
+            "top1": 76.0
+          },
+          {
+            "kway": 72.7,
+            "top1": 72.7
+          },
+          {
+            "kway": 78.3,
+            "top1": 78.3
+          },
+          {
+            "kway": 80.0,
+            "top1": 80.0
+          },
+          {
+            "kway": 79.0,
+            "top1": 79.0
+          },
+          {
+            "kway": 84.7,
+            "top1": 30.3
+          }
+        ],
+        "ttl_disjoint": [
+          {
+            "kway": 78.3,
+            "top1": 78.3
+          },
+          {
+            "kway": 77.7,
+            "top1": 77.7
+          },
+          {
+            "kway": 72.3,
+            "top1": 72.3
+          },
+          {
+            "kway": 74.2,
+            "top1": 74.2
+          },
+          {
+            "kway": 77.5,
+            "top1": 77.5
+          },
+          {
+            "kway": 77.7,
+            "top1": 77.7
+          },
+          {
+            "kway": 84.2,
+            "top1": 33.0
+          },
+          {
+            "kway": 78.0,
+            "top1": 78.0
+          }
+        ],
+        "ttl_prose_only": [
+          {
+            "kway": 77.7,
+            "top1": 77.7
+          },
+          {
+            "kway": 74.3,
+            "top1": 74.3
+          },
+          {
+            "kway": 70.7,
+            "top1": 70.7
+          },
+          {
+            "kway": 65.7,
+            "top1": 65.7
+          },
+          {
+            "kway": 77.3,
+            "top1": 77.2
+          },
+          {
+            "kway": 72.2,
+            "top1": 72.2
+          },
+          {
+            "kway": 73.7,
+            "top1": 73.7
+          },
+          {
+            "kway": 84.3,
+            "top1": 26.7
+          }
+        ],
+        "same_model_oracle": [
+          {
+            "kway": 76.5,
+            "top1": 76.3
+          },
+          {
+            "kway": 79.2,
+            "top1": 79.2
+          },
+          {
+            "kway": 75.2,
+            "top1": 75.2
+          },
+          {
+            "kway": 75.5,
+            "top1": 75.5
+          },
+          {
+            "kway": 75.2,
+            "top1": 75.2
+          },
+          {
+            "kway": 79.0,
+            "top1": 79.0
+          },
+          {
+            "kway": 76.0,
+            "top1": 76.0
+          },
+          {
+            "kway": 85.3,
+            "top1": 31.5
+          }
+        ],
+        "donor_probe": [
+          {
+            "kway": 83.5,
+            "top1": 83.5
+          },
+          {
+            "kway": 84.0,
+            "top1": 84.0
+          },
+          {
+            "kway": 82.2,
+            "top1": 82.2
+          },
+          {
+            "kway": 76.8,
+            "top1": 76.8
+          },
+          {
+            "kway": 86.2,
+            "top1": 86.2
+          },
+          {
+            "kway": 82.8,
+            "top1": 82.8
+          },
+          {
+            "kway": 82.8,
+            "top1": 82.8
+          },
+          {
+            "kway": 81.0,
+            "top1": 81.0
+          }
+        ]
+      },
+      "wall_time_s": 523.4
+    }
+  }
+}
