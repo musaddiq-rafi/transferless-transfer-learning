@@ -33,6 +33,8 @@ Full logs and raw JSON outputs live in [`results/`](results/).
 | **TTL (Ours, 0-Grad, 3 neurons)** | **93.3%** | **65.0%** | **88.3%** | **31.78 *(−0.01)*** | **0** | **0.00371%** |
 | AdamW Fine-Tune (Layer 11 MLP) | 81.7% | 81.7% | 75.0% | 43.37 *(+11.58)* | 256 | 3.795% |
 
+The AdamW baseline is unseeded and varies between runs: two later runs gave 90.0% (ΔPPL +6.79) and 91.7% (ΔPPL +5.70). The TTL row was identical in all runs.
+
 ### Smoke Test B — Cross-Architecture Multi-Skill Transplant (`SmolLM2-135M` $d=576$ → `GPT-2` $d=768$)
 Both **Sentiment** (60 unseen reviews) and **Science vs. Sports** (40 unseen headlines) installed simultaneously into **6 quiet MLP neurons (`0.00741%`)** with **0 gradients** and **0 labels on `GPT-2`**:
 
@@ -130,8 +132,8 @@ Proves native weight editing on modern **bias-free SwiGLU + RMSNorm + GQA** arch
 ### Fair Tuned & Neutral-KL LoRA Pareto Sweep + Runtime Activation-Hook Fidelity (`tuned_lora_and_hooks.py`)
 1. **Weight-Folding Fidelity (8 Draws, `n=800` SST-2 / `n=1,000` AG-News):** Permanent weight-folded TTL matches online runtime activation-hook steering within **−0.55 to +0.16 pp** in K-way accuracy across all four settings tested; the Top-1 gap reaches −1.84 pp on `GPT-2` AG-News (`GPT-2` AG-News: Hook `86.1±0.5%` vs. TTL `85.5±0.7%`; `Pythia-160M` AG-News: Hook `85.3±0.8%` vs. TTL `85.1±0.8%`; `GPT-2` SST-2: Hook `75.5±3.6%` vs. TTL `75.6±3.7%`; `Pythia-160M` SST-2: Hook `69.3±3.9%` vs. TTL `69.2±4.4%`), requiring zero runtime hooks or inference wrappers.
 2. **Tuned & Neutral-KL-Regularized LoRA Pareto (`GPT-2`, 3 Draws, same 16 WikiText-2 neutral passages as TTL):**
-   - **AG-News (`n=1,000`):** Best Neutral-KL LoRA (`lr=3e-4`, 8 ep, $\lambda=2.0$) reaches `85.5 ± 0.8%`, `ΔPPL = +0.49`, `AdvKL = 0.086`, `Agree = 78.3%` vs. TTL **`85.5 ± 0.7%`**, **`ΔPPL = −0.22`**, **`AdvKL = 0.026`** (`3.3×` lower), **`Agree = 95.0%`**.
-   - **SST-2 (`n=800`):** Best Neutral-KL LoRA reaches `74.0 ± 4.1%`, `ΔPPL = +1.21`, `AdvKL = 0.330`, `Agree = 76.7%` vs. TTL (std gate) `75.6 ± 3.7%`, `ΔPPL = +0.40`, `AdvKL = 1.440`, `Agree = 80.0%`. The hardened gate, which uses 10 extra unlabeled colon prompts that LoRA did not receive, gives `ΔPPL = −0.20`, `AdvKL = 0.006`, `Agree = 100.0%` at `77.0%` accuracy (single draw, `n=200`).
+   - **AG-News (`n=1,000`):** Best Neutral-KL LoRA (`lr=3e-4`, 8 ep, $\lambda=2.0$) reaches `85.5 ± 0.8%`, `ΔPPL = +0.49`, `AdvKL = 0.086`, `Agree = 78.3%` vs. TTL **`85.5 ± 0.7%`**, **`ΔPPL = −0.22`**, **`AdvKL = 0.022`** (more than `3×` lower), **`Agree = 96.3%`** (TTL: 8-draw means).
+   - **SST-2 (`n=800`):** Best Neutral-KL LoRA reaches `74.0 ± 4.1%`, `ΔPPL = +1.21`, `AdvKL = 0.330`, `Agree = 76.7%` vs. TTL (std gate, 8 draws) `75.6 ± 3.7%`, `ΔPPL = +0.23`, `AdvKL = 0.670` (0.04 to 1.44 across draws), `Agree = 83.8%`. The hardened gate, which uses 10 extra unlabeled colon prompts that LoRA did not receive, gives `75.7 ± 3.7%`, `ΔPPL = −0.20`, `AdvKL = 0.011`, `Agree = 100.0%` over the same 8 draws (`hardened_gate_check.py`).
 
 ### Multi-Template Paraphrase-Robust Gate (`test_paraphrase_gate.py`)
 Training the context gate on 6 prompt templates (4 colon + 2 non-colon) and evaluating on 6 disjoint held-out unseen paraphrases (`1,200` evaluations/task):
@@ -192,6 +194,7 @@ python benchmark_public.py --task sst2                # Official GLUE/SST-2 + Wi
 python benchmark_public.py --task ag_news             # Official AG-News + WikiText-2 benchmark
 python robustness_check.py --recipient gpt2           # 8 calibration draws, leak-free alignment, label-bias baseline (also: pythia)
 python tuned_lora_and_hooks.py                        # Tuned & Neutral-KL LoRA Pareto sweep + 8-draw runtime hook comparison
+python hardened_gate_check.py                         # Standard vs. hardened gate on GPT-2 over all 8 draws
 python test_paraphrase_gate.py                        # Multi-template paraphrase-robust gate on 6 unseen prompt phrasings
 python robustness_swiglu.py                           # 8-draw bidirectional SwiGLU transfer + distractor-suppressed Top-1 + auto layer select
 python benchmark_extended_and_scaling.py              # TREC-6, Emotion-6, DBPedia-14, anchor curve, and 4-skill stacking

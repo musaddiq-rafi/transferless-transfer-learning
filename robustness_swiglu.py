@@ -439,8 +439,8 @@ def run_swiglu_direction(
             restore()
             return kw, t1, ppl
 
+        orig_kw, orig_t1, p_o = eval_orig(M_pub @ W_A, H_B, prompts)
         if s == 0:
-            orig_kw, orig_t1, p_o = eval_orig(M_pub @ W_A, H_B, prompts)
             ppl_orig_draw0 = round(p_o - base_ppl, 4)
             draw0_orig_eval = {"kway": orig_kw, "top1": orig_t1}
         cal_kw, cal_t1, p_c = eval_cal(M_pub @ W_A, H_B, R_B)
@@ -455,6 +455,7 @@ def run_swiglu_direction(
             "base": {"kway": base_kw, "top1": base_t1},
             "base_prior_corrected": {"kway": prior_kw, "top1": 0.0},
             "random_control": {"kway": rnd_kw, "top1": rnd_t1},
+            "ttl_original_scaling": {"kway": orig_kw, "top1": orig_t1},
             "ttl_calibrated_top1": {"kway": cal_kw, "top1": cal_t1},
             "ttl_disjoint": {"kway": dis_kw, "top1": dis_t1},
             "ttl_prose_only": {"kway": pro_kw, "top1": pro_t1},

@@ -28,6 +28,7 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT_JSON = os.path.join(ROOT, "results", "compute_cost_results.json")
+DONOR_CACHE = "/tmp/ttl_cost_donor_states.npz"  # written by the "ttl" worker, read by "ttl_cached"
 
 
 def clean_text(s: str, max_chars: int = 180) -> str:
@@ -68,7 +69,7 @@ def peak_rss_mb() -> float:
     return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, 1)
 
 
-def measure_ttl():
+def measure_ttl(cached_donor: bool = False):
     sys.path.insert(0, ROOT)
     from benchmark_public import fit_cv_multiclass_ridge
     from sandbox import GradientForbiddenError, TTLSandbox
@@ -82,15 +83,19 @@ def measure_ttl():
 
     # 1. Donor forward passes + donor linear probe (layer 27)
     t0 = time.perf_counter()
-    sb_donor = TTLSandbox("HuggingFaceTB/SmolLM2-135M-Instruct")
-    wt_A = sb_donor.collect_mlp_inputs(anchors, [27], position="last")[27]
-    H_A = sb_donor.collect_mlp_inputs(prompts, [27], position="last")[27]
+    if cached_donor:
+        with np.load(DONOR_CACHE) as z:
+            wt_A, H_A = z["wt_A"], z["H_A"]
+    else:
+        sb_donor = TTLSandbox("HuggingFaceTB/SmolLM2-135M-Instruct")
+        wt_A = sb_donor.collect_mlp_inputs(anchors, [27], position="last")[27]
+        H_A = sb_donor.collect_mlp_inputs(prompts, [27], position="last")[27]
+        del sb_donor
     t_donor_fwd = time.perf_counter() - t0
 
     t0 = time.perf_counter()
     W_A, reg_a, cv_a = fit_cv_multiclass_ridge(H_A, y, num_classes=4)
     t_donor_probe = time.perf_counter() - t0
-    del sb_donor
 
     # 2. Recipient forward passes (anchors + unlabeled prompts + 16 neutral passages)
     t0 = time.perf_counter()
@@ -122,6 +127,8 @@ def measure_ttl():
     t_total = time.perf_counter() - t_total0
     _, py_peak = tracemalloc.get_traced_memory()
     tracemalloc.stop()
+    if not cached_donor:
+        np.savez(DONOR_CACHE, wt_A=wt_A, H_A=H_A)
 
     return {
         "method": "TTL (SmolLM2-135M -> GPT-2, AG-News, 9 quiet units)",
@@ -146,7 +153,7 @@ def measure_ttl():
     }
 
 
-def measure_lora(neutral_kl: bool = True, epochs: int = 8, lr: float = 3e-4, lam_kl: float = 2.0):
+def measure_lora(neutral_kl: bool = True, epochs: int = 8, lr: float = 3e-4, lam_kl: float = 2.0, kl_every: int = 1):
     prompts, y, _, neutral = load_agnews_and_wt()
     class_tokens = [" world", " sports", " business", " science"]
     tracemalloc.start()
@@ -206,8 +213,8 @@ def measure_lora(neutral_kl: bool = True, epochs: int = 8, lr: float = 3e-4, lam
             logits = model(**enc).logits[0, -1]
             target = torch.tensor(cls_ids[int(y[int(i)])], dtype=torch.long)
             loss = F.cross_entropy(logits.unsqueeze(0), target.unsqueeze(0))
-            if neutral_kl:
-                ni = steps % len(neu_encs)
+            if neutral_kl and steps % kl_every == 0:
+                ni = (steps // kl_every) % len(neu_encs)
                 n_lg = model(**neu_encs[ni]).logits[0, :-1]
                 kl = F.kl_div(F.log_softmax(n_lg, dim=-1), base_neu_probs[ni], reduction="batchmean")
                 loss = loss + lam_kl * kl
@@ -227,7 +234,7 @@ def measure_lora(neutral_kl: bool = True, epochs: int = 8, lr: float = 3e-4, lam
     os.remove(adapter_path)
 
     return {
-        "method": f"Rank-8 LoRA ({'Neutral-KL lam=' + str(lam_kl) if neutral_kl else 'Standard MLP'}, {epochs} ep, lr={lr})",
+        "method": f"Rank-8 LoRA ({'Neutral-KL lam=' + str(lam_kl) + f' every {kl_every} step(s)' if neutral_kl else 'Standard MLP'}, {epochs} ep, lr={lr})",
         "training_steps": steps,
         "gradient_computation": True,
         "runtime_hooks": False,
@@ -244,17 +251,23 @@ def measure_lora(neutral_kl: bool = True, epochs: int = 8, lr: float = 3e-4, lam
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--worker", choices=["ttl", "lora_std", "lora_kl"], default=None)
+    ap.add_argument("--worker", choices=["ttl", "ttl_cached", "lora_std", "lora_kl", "lora_kl_every4"], default=None)
     args = ap.parse_args()
 
     if args.worker == "ttl":
         print("RESULT_JSON:" + json.dumps(measure_ttl()))
+        return
+    if args.worker == "ttl_cached":
+        print("RESULT_JSON:" + json.dumps(measure_ttl(cached_donor=True)))
         return
     if args.worker == "lora_std":
         print("RESULT_JSON:" + json.dumps(measure_lora(neutral_kl=False, epochs=5, lr=3e-4)))
         return
     if args.worker == "lora_kl":
         print("RESULT_JSON:" + json.dumps(measure_lora(neutral_kl=True, epochs=8, lr=3e-4, lam_kl=2.0)))
+        return
+    if args.worker == "lora_kl_every4":
+        print("RESULT_JSON:" + json.dumps(measure_lora(neutral_kl=True, epochs=8, lr=3e-4, lam_kl=2.0, kl_every=4)))
         return
 
     out = {
@@ -266,7 +279,7 @@ def main():
         },
         "benchmarks": {},
     }
-    for w in ("ttl", "lora_std", "lora_kl"):
+    for w in ("ttl", "ttl_cached", "lora_std", "lora_kl", "lora_kl_every4"):
         print(f"Running isolated cost worker: {w}...", flush=True)
         proc = subprocess.run([sys.executable, __file__, "--worker", w], capture_output=True, text=True, check=True)
         line = [l for l in proc.stdout.splitlines() if l.startswith("RESULT_JSON:")][-1]

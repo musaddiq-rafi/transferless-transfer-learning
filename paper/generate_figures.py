@@ -297,7 +297,7 @@ def fig_pareto_and_hooks():
     res = load_json("tuned_lora_and_hooks_results.json")
     lora_ag = res["lora_pareto_gpt2"]["tasks"]["ag_news"]["configs"]
     hooks = res["runtime_hooks_vs_folded"]
-    cap = load_json("capability_preservation_results.json")["results"]
+    ttl = load_json("hardened_gate_8draw_results.json")["ag_news"]["standard"]["mean_sd"]
 
     fig, axes = plt.subplots(1, 3, figsize=(WIDTH, 2.2), gridspec_kw={"width_ratios": [1.1, 1.1, 1.05]})
 
@@ -313,7 +313,7 @@ def fig_pareto_and_hooks():
                marker="^", s=34, color="#D97706", edgecolors=INK, lw=0.6, zorder=4, label="Tuned LoRA (Attn)")
     ax.scatter([lora_ag[k]["wt2_ppl_delta_mean"] for k in kl_keys], [lora_ag[k]["kway_mean"] for k in kl_keys],
                marker="s", s=34, color="#7C3AED", edgecolors=INK, lw=0.6, zorder=5, label="Neutral-KL LoRA")
-    ax.scatter([-0.22], [85.5], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6, label="TTL (0-grad, 0-label)")
+    ax.scatter([ttl["dppl"][0]], [ttl["kway"][0]], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6, label="TTL (0-grad, 0-label)")
     ax.axvline(0, color=RANDOM, lw=0.7, ls="--")
     ax.set(xlabel="WikiText-2 $\\Delta$PPL (lower better)", ylabel="AG-News accuracy (%)",
            title="(a) Pareto: Accuracy vs. PPL", xlim=(-0.6, 4.2), ylim=(71, 88.5))
@@ -327,8 +327,7 @@ def fig_pareto_and_hooks():
                marker="^", s=34, color="#D97706", edgecolors=INK, lw=0.6, zorder=4)
     ax.scatter([lora_ag[k]["adv_kl_mean"] for k in kl_keys], [lora_ag[k]["kway_mean"] for k in kl_keys],
                marker="s", s=34, color="#7C3AED", edgecolors=INK, lw=0.6, zorder=5)
-    ttl_adv_kl = cap["ttl_cross_arch_std_gate"]["adversarial_colon"]["mean_kl"]
-    ax.scatter([ttl_adv_kl], [85.5], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6)
+    ax.scatter([ttl["adv_kl"][0]], [ttl["kway"][0]], marker="*", s=110, color=TTL, edgecolors=INK, lw=0.6, zorder=6)
     ax.set(xlabel="Adversarial colon KL (lower better)", title="(b) Pareto: Accuracy vs. Drift",
            xlim=(-0.015, 0.35), ylim=(71, 88.5))
     ax.grid(color="#EBEBEB", lw=0.5)

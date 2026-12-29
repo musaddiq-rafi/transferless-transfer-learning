@@ -823,9 +823,8 @@ def main():
 
     all_results = {"experiment": "TTL Fast 1.4B-7.6B Cross-Architecture GPU Scaling Suite", "pairs": {}}
 
-    def free_gpu(*objs):
-        for o in objs:
-            del o
+    def free_gpu():
+        """Callers must `del` their own references first, or the memory stays allocated."""
         gc.collect()
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
@@ -837,7 +836,8 @@ def main():
         hidden = int(mod.config.hidden_size)
         wt_f, task_f = extract_all_model_features(mod, tok, anchors, TASKS, layers, capture_resid=False, batch=batch)
         print(f"  [Donor {model_id} | {params/1e9:.2f}B, d={hidden}] extracted in {time.time() - t0:.1f}s", flush=True)
-        free_gpu(mod)
+        del mod
+        free_gpu()
         return {"id": model_id, "params": params, "hidden": hidden, "layers": list(layers), "wt": wt_f, "tasks": task_f}
 
     def build_recipient_bundle(mod, tok, model_id: str, extra_donor_layers: Sequence[int] = (), batch: int = 64):
@@ -873,7 +873,8 @@ def main():
             "layers": [18, 22, 25, 27], "wt": q15_bundle["wt"], "tasks": q15_bundle["tasks"],
         }
         del smol_inst_donor, q15_bundle
-        free_gpu(q15_mod, q15_ctx)
+        del q15_mod, q15_ctx
+        free_gpu()
         clear_hf_cache_for("Qwen/Qwen2.5-1.5B")
     except Exception as e:
         print(f"[WARN] Phase 1 failed: {e}", flush=True)
@@ -888,7 +889,8 @@ def main():
             py_ctx, py_bundle = build_recipient_bundle(py_mod, py_tok, "EleutherAI/pythia-1.4b", batch=64)
             evaluate_pair("qwen1.5b_to_pythia1.4b", qwen15_donor, py_mod, py_ctx, py_bundle, TASKS, wt_val, all_results)
             del py_bundle
-            free_gpu(py_mod, py_ctx)
+            del py_mod, py_ctx
+            free_gpu()
             clear_hf_cache_for("EleutherAI/pythia-1.4b")
         except Exception as e:
             print(f"[WARN] Phase 2 (Pythia-1.4B) failed: {e}", flush=True)
@@ -908,7 +910,8 @@ def main():
             evaluate_pair("qwen1.5b_to_smol1.7b", qwen15_donor, s17_mod, s17_ctx, smol17_rec_bundle, TASKS, wt_val, all_results)
         evaluate_pair("qwen3b_to_smol1.7b", qwen3b_donor, s17_mod, s17_ctx, smol17_rec_bundle, TASKS, wt_val, all_results)
         del qwen15_donor, qwen3b_donor
-        free_gpu(s17_mod, s17_ctx)
+        del s17_mod, s17_ctx
+        free_gpu()
     except Exception as e:
         print(f"[WARN] Phase 3 (Qwen1.5B/3B -> SmolLM2-1.7B) failed: {e}", flush=True)
         traceback.print_exc()
@@ -925,7 +928,8 @@ def main():
             s17_ctx = RecipientGPUContext(s17_mod, s17_tok)
             evaluate_pair("qwen7b_to_smol1.7b", qwen7b_donor, s17_mod, s17_ctx, smol17_rec_bundle, TASKS, wt_val, all_results)
             del qwen7b_donor
-            free_gpu(s17_mod, s17_ctx)
+            del s17_mod, s17_ctx
+            free_gpu()
         except Exception as e:
             print(f"[WARN] Phase 4 (Qwen2.5-7B -> SmolLM2-1.7B) failed: {e}", flush=True)
             traceback.print_exc()
