@@ -1,9 +1,9 @@
 {
   "hardware": {
-    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "platform": "Linux-6.18.67+-x86_64-with-glibc2.39",
     "cpu_cores": 4,
-    "python": "3.12.16",
-    "torch": "2.16.0+cpu"
+    "python": "3.13.18",
+    "torch": "2.11.0+cpu"
   },
   "benchmarks": {
     "ttl": {
@@ -15,15 +15,36 @@
       "edited_params": 13833,
       "edited_pct": 0.01112,
       "artifact_size_kb": 55.3,
-      "donor_forward_s": 70.55,
-      "donor_probe_s": 0.033,
-      "recipient_forward_s": 35.44,
-      "alignment_solve_s": 0.211,
-      "quiet_scan_and_compile_s": 5.65,
-      "closed_form_math_total_s": 5.9,
-      "total_wall_time_s": 112.02,
-      "peak_rss_mb": 2264.8,
-      "python_peak_mb": 120.9,
+      "donor_forward_s": 59.25,
+      "donor_probe_s": 0.023,
+      "recipient_forward_s": 47.36,
+      "alignment_solve_s": 0.313,
+      "quiet_scan_and_compile_s": 7.46,
+      "closed_form_math_total_s": 7.79,
+      "total_wall_time_s": 114.4,
+      "peak_rss_mb": 2379.7,
+      "python_peak_mb": 56.0,
+      "translator_r2": 0.3994,
+      "donor_cv_acc": 87.5
+    },
+    "ttl_cached": {
+      "method": "TTL (SmolLM2-135M -> GPT-2, AG-News, 9 quiet units)",
+      "training_steps": 0,
+      "gradient_computation": false,
+      "runtime_hooks": false,
+      "recipient_labels": 0,
+      "edited_params": 13833,
+      "edited_pct": 0.01112,
+      "artifact_size_kb": 55.3,
+      "donor_forward_s": 0.01,
+      "donor_probe_s": 0.022,
+      "recipient_forward_s": 41.61,
+      "alignment_solve_s": 0.314,
+      "quiet_scan_and_compile_s": 7.32,
+      "closed_form_math_total_s": 7.65,
+      "total_wall_time_s": 49.27,
+      "peak_rss_mb": 1810.7,
+      "python_peak_mb": 53.6,
       "translator_r2": 0.3994,
       "donor_cv_acc": 87.5
     },
@@ -36,13 +57,13 @@
       "edited_params": 122880,
       "edited_pct": 0.09875,
       "artifact_size_kb": 481.9,
-      "training_loop_s": 83.92,
-      "total_wall_time_s": 101.41,
-      "peak_rss_mb": 1198.6,
-      "python_peak_mb": 100.4
+      "training_loop_s": 103.61,
+      "total_wall_time_s": 109.35,
+      "peak_rss_mb": 1209.7,
+      "python_peak_mb": 33.3
     },
     "lora_kl": {
-      "method": "Rank-8 LoRA (Neutral-KL lam=2.0, 8 ep, lr=0.0003)",
+      "method": "Rank-8 LoRA (Neutral-KL lam=2.0 every 1 step(s), 8 ep, lr=0.0003)",
       "training_steps": 640,
       "gradient_computation": true,
       "runtime_hooks": false,
@@ -50,10 +71,24 @@
       "edited_params": 122880,
       "edited_pct": 0.09875,
       "artifact_size_kb": 481.9,
-      "training_loop_s": 253.11,
-      "total_wall_time_s": 272.08,
-      "peak_rss_mb": 1405.1,
-      "python_peak_mb": 100.4
+      "training_loop_s": 359.74,
+      "total_wall_time_s": 368.37,
+      "peak_rss_mb": 1414.3,
+      "python_peak_mb": 33.3
+    },
+    "lora_kl_every4": {
+      "method": "Rank-8 LoRA (Neutral-KL lam=2.0 every 4 step(s), 8 ep, lr=0.0003)",
+      "training_steps": 640,
+      "gradient_computation": true,
+      "runtime_hooks": false,
+      "recipient_labels": 80,
+      "edited_params": 122880,
+      "edited_pct": 0.09875,
+      "artifact_size_kb": 481.9,
+      "training_loop_s": 214.91,
+      "total_wall_time_s": 223.62,
+      "peak_rss_mb": 1435.9,
+      "python_peak_mb": 33.3
     }
   }
 }

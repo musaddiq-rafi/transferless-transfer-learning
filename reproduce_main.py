@@ -168,11 +168,11 @@ def main():
         np.savez(pfile, layer=np.int32(11), neuron_indices=quiet_9, keys=ks, biases=bs, values=vs)
         kb = os.path.getsize(pfile) / 1024.0
         gpt2.restore_snapshot("base")
-        loaded = np.load(pfile)
-        gpt2.apply_mlp_kv_patch(
-            int(loaded["layer"]), loaded["neuron_indices"], loaded["keys"], loaded["biases"], loaded["values"],
-            description="reloaded_patch",
-        )
+        with np.load(pfile) as loaded:  # Windows cannot delete the temp file while it is open
+            gpt2.apply_mlp_kv_patch(
+                int(loaded["layer"]), loaded["neuron_indices"], loaded["keys"], loaded["biases"], loaded["values"],
+                description="reloaded_patch",
+            )
         reloaded_logits = gpt2.next_token_logits(fmt_agnews(test_x[0])).numpy()
         max_diff = float(np.max(np.abs(ttl_ref_logits - reloaded_logits)))
         assert max_diff == 0.0, f"Patch round-trip mismatch: {max_diff}"

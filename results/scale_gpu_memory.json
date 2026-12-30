@@ -1,0 +1,172 @@
+{
+  "load HuggingFaceTB/SmolLM2-1.7B-Instruct": [
+    {
+      "allocated_gb": 3.42,
+      "reserved_gb": 3.63
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "extract HuggingFaceTB/SmolLM2-1.7B-Instruct donor": [
+    {
+      "allocated_gb": 5.77,
+      "reserved_gb": 7.89
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "load Qwen/Qwen2.5-1.5B": [
+    {
+      "allocated_gb": 3.43,
+      "reserved_gb": 7.89
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "extract Qwen/Qwen2.5-1.5B recipient": [
+    {
+      "allocated_gb": 4.15,
+      "reserved_gb": 4.37
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "compile+eval smol1.7b_to_qwen1.5b": [
+    {
+      "allocated_gb": 3.37,
+      "reserved_gb": 4.37
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "load EleutherAI/pythia-1.4b": [
+    {
+      "allocated_gb": 3.1,
+      "reserved_gb": 4.37
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "extract EleutherAI/pythia-1.4b recipient": [
+    {
+      "allocated_gb": 5.1,
+      "reserved_gb": 6.28
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "compile+eval qwen1.5b_to_pythia1.4b": [
+    {
+      "allocated_gb": 3.0,
+      "reserved_gb": 6.3
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "load Qwen/Qwen2.5-3B": [
+    {
+      "allocated_gb": 6.3,
+      "reserved_gb": 6.46
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "extract Qwen/Qwen2.5-3B donor": [
+    {
+      "allocated_gb": 6.93,
+      "reserved_gb": 8.97
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "load HuggingFaceTB/SmolLM2-1.7B": [
+    {
+      "allocated_gb": 7.63,
+      "reserved_gb": 9.67
+    },
+    {
+      "allocated_gb": 7.63,
+      "reserved_gb": 9.67
+    }
+  ],
+  "extract HuggingFaceTB/SmolLM2-1.7B recipient": [
+    {
+      "allocated_gb": 5.7,
+      "reserved_gb": 6.94
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "compile+eval qwen1.5b_to_smol1.7b": [
+    {
+      "allocated_gb": 3.62,
+      "reserved_gb": 6.97
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "compile+eval qwen3b_to_smol1.7b": [
+    {
+      "allocated_gb": 3.62,
+      "reserved_gb": 6.97
+    },
+    {
+      "allocated_gb": 0.0,
+      "reserved_gb": 0.0
+    }
+  ],
+  "load Qwen/Qwen2.5-7B": [
+    {
+      "allocated_gb": 7.63,
+      "reserved_gb": 7.65
+    },
+    {
+      "allocated_gb": 7.62,
+      "reserved_gb": 7.64
+    }
+  ],
+  "extract Qwen/Qwen2.5-7B donor": [
+    {
+      "allocated_gb": 8.03,
+      "reserved_gb": 9.67
+    },
+    {
+      "allocated_gb": 8.07,
+      "reserved_gb": 9.67
+    }
+  ],
+  "compile+eval qwen7b_to_smol1.7b": [
+    {
+      "allocated_gb": 3.89,
+      "reserved_gb": 4.14
+    },
+    {
+      "allocated_gb": 0.01,
+      "reserved_gb": 0.01
+    }
+  ]
+}
